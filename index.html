@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE/MAX Europe — PM Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* layout idea: sticky top summary strip, then scannable sections stacked single-column, max-width ~980px */
+    --bg:#f6f7f9;
+    --surface:#ffffff;
+    --surface-2:#eef1f5;
+    --border:#dde2e8;
+    --text:#1a212c;
+    --text-muted:#5c6676;
+    --accent:#2f6fed;
+    --accent-soft:#e7eefd;
+    --good:#1f9254;
+    --good-soft:#e5f5ec;
+    --warning:#a9700a;
+    --warning-soft:#fbf0dc;
+    --critical:#c0392b;
+    --critical-soft:#fbe9e7;
+    --font-display:'Archivo', 'Arial Narrow', sans-serif;
+    --font-body:'Source Sans 3', 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11151c;
+      --surface:#171c25;
+      --surface-2:#1e2530;
+      --border:#2b3341;
+      --text:#e7eaef;
+      --text-muted:#99a3b3;
+      --accent:#6ba0ff;
+      --accent-soft:#1c2740;
+      --good:#3fd092;
+      --good-soft:#143127;
+      --warning:#e4ac4b;
+      --warning-soft:#332508;
+      --critical:#f0685c;
+      --critical-soft:#3a1d19;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151c;
+    --surface:#171c25;
+    --surface-2:#1e2530;
+    --border:#2b3341;
+    --text:#e7eaef;
+    --text-muted:#99a3b3;
+    --accent:#6ba0ff;
+    --accent-soft:#1c2740;
+    --good:#3fd092;
+    --good-soft:#143127;
+    --warning:#e4ac4b;
+    --warning-soft:#332508;
+    --critical:#f0685c;
+    --critical-soft:#3a1d19;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 80px;}
+
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+    padding:16px 20px;
+  }
+  header.top .inner{max-width:980px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  header.top h1{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:21px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  header.top .meta{color:var(--text-muted);font-size:12.5px;}
+  header.top .meta b{color:var(--text);}
+  nav.jump{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;}
+  nav.jump a{
+    font-size:12.5px; font-weight:600; color:var(--text-muted);
+    text-decoration:none; padding:5px 10px; border-radius:999px;
+    border:1px solid transparent;
+  }
+  nav.jump a:hover{border-color:var(--border); color:var(--text);}
+
+  section{padding:36px 0 8px; border-top:1px solid var(--border);}
+  section:first-of-type{border-top:none;}
+  section h2{
+    font-family:var(--font-display);
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-muted);
+    margin:0 0 16px;
+  }
+  section > p.lede{color:var(--text-muted); font-size:13.5px; margin:-8px 0 18px; max-width:65ch;}
+
+  /* stat tiles */
+  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
+  .tile{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px;
+  }
+  .tile .label{font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; font-weight:600;}
+  .tile .value{font-family:var(--font-display); font-size:24px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums;}
+  .tile .sub{font-size:12px; color:var(--text-muted); margin-top:2px;}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-top:6px;}
+  .pill.good{background:var(--good-soft); color:var(--good);}
+  .pill.warning{background:var(--warning-soft); color:var(--warning);}
+  .pill.critical{background:var(--critical-soft); color:var(--critical);}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+
+  /* budget gauge */
+  .gauge-card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px;}
+  .gauge-row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .gauge-row .name{font-weight:600; font-size:14px;}
+  .gauge-row .figs{font-size:13px; color:var(--text-muted); font-variant-numeric:tabular-nums;}
+  .gauge-track{height:10px; background:var(--surface-2); border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+  .gauge-fill{height:100%; border-radius:999px; background:var(--good);}
+  .gauge-caption{font-size:12.5px; color:var(--text-muted); margin-top:10px;}
+
+  /* timeline */
+  .timeline{position:relative; margin-left:8px; padding-left:22px; border-left:2px solid var(--border);}
+  .tl-item{position:relative; padding-bottom:22px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:""; position:absolute; left:-29px; top:3px; width:12px; height:12px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--text-muted);
+  }
+  .tl-item.done::before{border-color:var(--good); background:var(--good);}
+  .tl-item.next::before{border-color:var(--accent); background:var(--accent);}
+  .tl-item .date{font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em;}
+  .tl-item.next .date{color:var(--accent);}
+  .tl-item .title{font-weight:600; font-size:14.5px; margin-top:2px;}
+  .tl-item .desc{font-size:13px; color:var(--text-muted); margin-top:3px;}
+
+  /* checklist */
+  .check-groups{display:grid; gap:18px;}
+  .check-group h3{font-size:13.5px; font-weight:700; margin:0 0 8px; display:flex; align-items:center; gap:8px;}
+  .check-group h3 .count{font-size:11.5px; font-weight:600; color:var(--text-muted); background:var(--surface-2); border-radius:999px; padding:1px 8px;}
+  ul.checklist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
+  ul.checklist li{
+    display:flex; align-items:flex-start; gap:10px;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:9px 12px; font-size:13.5px;
+  }
+  ul.checklist li input[type=checkbox]{
+    margin-top:3px; width:15px; height:15px; accent-color:var(--accent); flex:none; cursor:pointer;
+  }
+  ul.checklist li label{cursor:pointer; flex:1;}
+  ul.checklist li.checked label{color:var(--text-muted); text-decoration:line-through;}
+  ul.checklist li .tag{font-size:10.5px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:999px; margin-left:6px; white-space:nowrap;}
+
+  /* table */
+  .table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:10px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; background:var(--surface);}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
+  th{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); background:var(--surface-2); font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  td .role{color:var(--text-muted); font-size:12.5px;}
+
+  /* issues */
+  .issue{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); margin-bottom:8px;}
+  .issue:last-child{margin-bottom:0;}
+  .sev{flex:none; width:7px; align-self:stretch; border-radius:4px;}
+  .sev.high{background:var(--critical);}
+  .sev.med{background:var(--warning);}
+  .sev.low{background:var(--text-muted);}
+  .issue .t{font-weight:600; font-size:13.5px;}
+  .issue .d{font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+
+  /* links */
+  .linklist{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px;}
+  .linklist a{
+    display:block; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:10px 12px; text-decoration:none; color:var(--text); font-size:13.5px; font-weight:600;
+  }
+  .linklist a .u{display:block; font-weight:400; color:var(--text-muted); font-size:12px; margin-top:2px; word-break:break-all;}
+
+  .sync-note{
+    display:flex; gap:8px; align-items:center; font-size:12px; color:var(--text-muted);
+    background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-top:10px;
+  }
+
+  footer{color:var(--text-muted); font-size:12px; text-align:center; padding:28px 0 6px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div>
+      <h1>RE/MAX Europe — PM Dashboard</h1>
+      <div class="meta">Internal use · maintained alongside <b>Notion → Account Reference</b> · last synced <b>27 Nov 2026</b></div>
+    </div>
+  </div>
+  <nav class="jump">
+    <a href="#overview">Overview</a>
+    <a href="#budget">Budget &amp; margin</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#contacts">Contacts</a>
+    <a href="#issues">Open issues</a>
+    <a href="#links">Links</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="tiles">
+      <div class="tile">
+        <div class="label">Client</div>
+        <div class="value" style="font-size:18px;">RE/MAX Europe</div>
+        <div class="sub">~2 yr relationship · flagship account</div>
+      </div>
+      <div class="tile">
+        <div class="label">Retainer</div>
+        <div class="value">15h<span style="font-size:14px;font-weight:600;color:var(--text-muted);">/mo</span></div>
+        <div class="sub">averaged, flexible month to month</div>
+      </div>
+      <div class="tile">
+        <div class="label">Monthly fee</div>
+        <div class="value">€1,275</div>
+        <div class="sub">€15,300 / 180h budgeted over 12 mo</div>
+      </div>
+      <div class="tile">
+        <div class="label">Methodology due</div>
+        <div class="value" style="font-size:18px;">10 Dec</div>
+        <div class="sub">new board + working process to client</div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:16px;">
+      Handover from Hanna Pylypenko, effective the Nov 26 calls. Nov 11 the client (Yelyzaveta Bataieva) sent a formal
+      escalation over unanswered requests, technical quality and a stale task board — the Nov 26 calls introduced the
+      new team and a scope expansion (SEO/GEO + AI-search reporting) at no extra cost, in response.
+    </p>
+  </section>
+
+  <section id="budget">
+    <h2>Budget &amp; margin</h2>
+    <p class="lede">Two separate targets — don't mix them up: a <b>client-facing hour average</b> (~15h/mo) and an
+      <b>internal margin floor</b> (cost must stay under 40% of the fee, i.e. margin ≥ 60%).</p>
+
+    <div class="gauge-card">
+      <div class="gauge-row">
+        <div class="name">Internal labor cost vs. margin ceiling</div>
+        <div class="figs">€56 / mo avg · ceiling €510 / mo</div>
+      </div>
+      <div class="gauge-track"><div class="gauge-fill" style="width:11%;"></div></div>
+      <div class="gauge-caption">
+        <span class="pill good">Healthy — wide headroom</span><br>
+        €620 total labor cost logged since Jan 2026 (≈11 months) — almost all of it Hanna's and Chris's time so far.
+        Sergio's fixed monthly fee and Milutin's hours aren't in this figure yet (see note below) — add them in before
+        trusting this number fully.
+      </div>
+    </div>
+
+    <div class="sync-note">
+      ⚠️ Not yet reflected above: <b>Sergio</b> is paid a fixed monthly rate (no Scoro account, nothing to log).
+      <b>Milutin's</b> Scoro account exists but is <b>inactive</b> — his hours aren't logging yet. Open question sits
+      on the "Questions for Hanna" Notion page.
+    </div>
+  </section>
+
+  <section id="timeline">
+    <h2>Timeline</h2>
+    <div class="timeline">
+      <div class="tl-item done">
+        <div class="date">11 Nov 2026</div>
+        <div class="title">Client escalation</div>
+        <div class="desc">Yelyzaveta flags unanswered requests, Listings Portal/API issues, slow security handling, stale board.</div>
+      </div>
+      <div class="tl-item done">
+        <div class="date">23 Nov 2026</div>
+        <div class="title">Handover recording (Hanna &amp; Milutin)</div>
+        <div class="desc">Full technical + account handover captured on video; transcript is the source of truth over the thin auto-notes.</div>
+      </div>
+      <div class="tl-item done">
+        <div class="date">26 Nov 2026</div>
+        <div class="title">Client call + internal call</div>
+        <div class="desc">New team introduced to RE/MAX; scope expansion announced; bi-weekly ~15-min check-ins agreed with client.</div>
+      </div>
+      <div class="tl-item next">
+        <div class="date">Due 10 Dec 2026</div>
+        <div class="title">Proposed methodology + restructured board</div>
+        <div class="desc">Owed to RE/MAX within 1–2 weeks of the Nov 26 call, per Stefan. Swim-lane structure, assignees, department fields.</div>
+      </div>
+      <div class="tl-item">
+        <div class="date">Ongoing</div>
+        <div class="title">Bi-weekly check-ins</div>
+        <div class="desc">Rotating focus: general/board review ↔ SEO with Sergio. Cadence confirmation with Hanna still open.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <h2>Checklist</h2>
+    <p class="lede">Personal tracker — mirrors the <b>My RE/MAX To-Dos</b> Notion page. Checking something here does not
+      update Notion by itself; say the word in chat and both get updated together.</p>
+    <div class="check-groups" id="checkGroups">
+
+      <div class="check-group">
+        <h3>To do (mine) <span class="count" data-group="mine"></span></h3>
+        <ul class="checklist" data-group="mine">
+          <li data-id="mine-1"><input type="checkbox" id="mine-1"><label for="mine-1">Decide Notion vs. Jira for the client-facing board — check guest-assignee support in Notion first</label></li>
+          <li data-id="mine-2"><input type="checkbox" id="mine-2"><label for="mine-2">Restructure board with swim lanes (To Do → In Progress → On Hold → In Development → Ready for Release → Deployed) + assignee/department fields</label></li>
+          <li data-id="mine-3"><input type="checkbox" id="mine-3"><label for="mine-3">Propose methodology + board to RE/MAX <span class="tag">due 10 Dec</span></label></li>
+          <li data-id="mine-4"><input type="checkbox" id="mine-4"><label for="mine-4">Confirm recurring cadence with Hanna, then set it up with the client</label></li>
+          <li data-id="mine-5"><input type="checkbox" id="mine-5"><label for="mine-5">Send formal intro email naming Milutin (dev) and Sergio (SEO) — keep Milutin off budget-sensitive threads</label></li>
+          <li data-id="mine-6"><input type="checkbox" id="mine-6"><label for="mine-6">Share Misha's WhatsApp in #remax (urgent-escalation path)</label></li>
+          <li data-id="mine-7"><input type="checkbox" id="mine-7"><label for="mine-7">Update Sitecare Tracking hours log monthly</label></li>
+          <li data-id="mine-8"><input type="checkbox" id="mine-8"><label for="mine-8">Weekly: click through remax.eu + listing portal myself to catch regressions early</label></li>
+          <li data-id="mine-9"><input type="checkbox" id="mine-9"><label for="mine-9">Track hours vs. ~15h/mo; flag to Lisa/Stefan if a month looks likely to run over</label></li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h3>Waiting on others <span class="count" data-group="waiting"></span></h3>
+        <ul class="checklist" data-group="waiting">
+          <li data-id="wait-1"><input type="checkbox" id="wait-1"><label for="wait-1">Milutin → full technical audit + prioritized fix list (Core Web Vitals desktop score 84)</label></li>
+          <li data-id="wait-2"><input type="checkbox" id="wait-2"><label for="wait-2">Milutin → checking whether GitHub repos can move off Misha</label></li>
+          <li data-id="wait-3"><input type="checkbox" id="wait-3"><label for="wait-3">Sergio → adapting SEO/GEO findings into a shareable list</label></li>
+          <li data-id="wait-4"><input type="checkbox" id="wait-4"><label for="wait-4">Sergio → following up with Misha (no reply as of 26 Nov)</label></li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h3>Open questions for Hanna <span class="count" data-group="hanna"></span></h3>
+        <ul class="checklist" data-group="hanna">
+          <li data-id="hanna-1"><input type="checkbox" id="hanna-1"><label for="hanna-1">Bi-weekly (client) vs. weekly (asked of team) — which cadence is actually intended?</label></li>
+          <li data-id="hanna-2"><input type="checkbox" id="hanna-2"><label for="hanna-2">Should Yelyzaveta join the recurring check-ins too?</label></li>
+          <li data-id="hanna-3"><input type="checkbox" id="hanna-3"><label for="hanna-3">Is the old 2025 "Re/max - Sitecare" page safe to archive?</label></li>
+          <li data-id="hanna-4"><input type="checkbox" id="hanna-4"><label for="hanna-4">Any context on formal Scoro project #395 (on hold since 2024)?</label></li>
+          <li data-id="hanna-5"><input type="checkbox" id="hanna-5"><label for="hanna-5">Milutin's Scoro account is inactive — reactivate, or should I log his hours for him?</label></li>
+          <li data-id="hanna-6"><input type="checkbox" id="hanna-6"><label for="hanna-6">Confirm: Sergio has no Scoro account because he's on a fixed monthly rate — correct?</label></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="contacts">
+    <h2>Contacts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Side</th><th>Name</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Weather</td><td>Anastasia Marée</td><td class="role">Project manager — primary contact going forward</td></tr>
+          <tr><td>Weather</td><td>Milutin Jovanovic</td><td class="role">Developer</td></tr>
+          <tr><td>Weather</td><td>Sergio Sánchez</td><td class="role">SEO/GEO specialist (also dev background)</td></tr>
+          <tr><td>Weather (outgoing)</td><td>Hanna Pylypenko</td><td class="role">Senior PM, handing off the account</td></tr>
+          <tr><td>Weather (at-risk)</td><td>Michael "Misha" Magarik</td><td class="role">Owns both GitHub repos; historically slow — transfer to Milutin in progress</td></tr>
+          <tr><td>RE/MAX</td><td>Lisa Pribik</td><td class="role">Marketing — main day-to-day contact</td></tr>
+          <tr><td>RE/MAX</td><td>Stefan Venter</td><td class="role">Senior technical — listings API</td></tr>
+          <tr><td>RE/MAX</td><td>Sushant Agarwal</td><td class="role">Technical — listings API</td></tr>
+          <tr><td>RE/MAX</td><td>Andrija Goranovic</td><td class="role">Owns AI chatbot, "by" page, Roomvo restyler</td></tr>
+          <tr><td>RE/MAX</td><td>Yelyzaveta Bataieva</td><td class="role">Senior Digital Marketing Manager — sent the Nov 11 escalation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="issues">
+    <h2>Open issues</h2>
+    <div class="issue"><div class="sev high"></div><div><div class="t">Listings portal slow, wrong countries showing</div><div class="d">Data issue on RE/MAX's own API — appearing on both staging and production, which is unexpected.</div></div></div>
+    <div class="issue"><div class="sev high"></div><div><div class="t">Core Web Vitals failing</div><div class="d">Desktop performance score 84. Likely cause: assets not deferred, especially API-dependent sections.</div></div></div>
+    <div class="issue"><div class="sev med"></div><div><div class="t">"Find your home" map broken/slow</div><div class="d">Triggers a full search and hangs ~40 seconds.</div></div></div>
+    <div class="issue"><div class="sev low"></div><div><div class="t">Listing pages missing H1 tags</div><div class="d">Flagged by Sergio. Baseline fix, no client sign-off needed.</div></div></div>
+    <div class="issue"><div class="sev med"></div><div><div class="t">GitHub / Misha risk</div><div class="d">Repo owner historically slow/unresponsive; could block merge requests until transferred to Milutin.</div></div></div>
+  </section>
+
+  <section id="links">
+    <h2>Key links</h2>
+    <div class="linklist">
+      <a href="https://remax.eu" target="_blank" rel="noopener">Production<span class="u">remax.eu</span></a>
+      <a href="https://staging2.remax.eu" target="_blank" rel="noopener">Staging<span class="u">staging2.remax.eu</span></a>
+      <a href="https://app.notion.com/p/2e3aa4cf4ca980baa33bc8a40833f448" target="_blank" rel="noopener">Sitecare Tracking (Notion)<span class="u">live monthly hours log</span></a>
+      <a href="https://app.notion.com/p/424aa4cf4ca981b0b5b7c5a8e3c5d473" target="_blank" rel="noopener">Account Reference (Notion)<span class="u">full compiled reference</span></a>
+      <a href="https://app.notion.com/p/424aa4cf4ca9817a9d6bfd193d488e22" target="_blank" rel="noopener">Questions for Hanna (Notion)<span class="u">batch log</span></a>
+      <a href="https://app.notion.com/p/424aa4cf4ca980e583b9e0870b8f2bb0" target="_blank" rel="noopener">Nov 26 call transcripts (Notion)<span class="u">client + internal</span></a>
+      <a href="https://the-weather-o.agencyanalytics.app/report/14112235/tkn.1fd587c94f569ce8ec19bdf400bec253" target="_blank" rel="noopener">SEO / analytics report<span class="u">AgencyAnalytics</span></a>
+      <a href="https://theweather.scoro.com/projects/view/568/finances?retainerPeriodId=867" target="_blank" rel="noopener">Scoro — Sitecare finances<span class="u">project 568</span></a>
+    </div>
+  </section>
+
+  <footer>Built for internal use by The Weather. Source of record for the account is Notion — this page is a personal working view.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'remax_dashboard_checklist_v1';
+  var state = {};
+  try{ state = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ state = {}; }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function updateCounts(){
+    document.querySelectorAll('.check-group').forEach(function(group){
+      var list = group.querySelector('ul.checklist');
+      if(!list) return;
+      var items = list.querySelectorAll('li');
+      var done = list.querySelectorAll('li.checked').length;
+      var countEl = group.querySelector('.count');
+      if(countEl) countEl.textContent = done + ' / ' + items.length;
+    });
+  }
+
+  document.querySelectorAll('ul.checklist li').forEach(function(li){
+    var id = li.getAttribute('data-id');
+    var cb = li.querySelector('input[type=checkbox]');
+    if(state[id]){ cb.checked = true; li.classList.add('checked'); }
+    cb.addEventListener('change', function(){
+      state[id] = cb.checked;
+      li.classList.toggle('checked', cb.checked);
+      save();
+      updateCounts();
+    });
+  });
+  updateCounts();
+})();
+</script>
+
+</body>
+</html>
