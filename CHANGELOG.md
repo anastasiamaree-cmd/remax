@@ -1,5 +1,8 @@
 # Changelog
 
+## v3 · 30 Nov 2026
+Restyled to The Weather design system. Overview cut to one statement, four figures and up to four "Next up" rows. To-dos and Account moved to their own tabs. Hours tab shows Notion client hours next to Scoro team time (Oct 1.4 h, Nov 6.7 h). Tested: local render at 1280 px and 400 px with the brand fonts, no overflow or script errors. Not tested: live viewer sync, phone.
+
 ## v2 · 30 Nov 2026
 Rebuilt on the dsp: experience room base. Tabs: Overview, Board, Site check, Hours & cost, Team & links. New: derived "Focus now", six-lane board from Notion and call actions, weekly site check with "who gets it" table, monthly routine, hours chart Jan–Dec, cost model per Hanna's 28 Nov answer. Ticks sync through the artifact db. RE/MAX renamed to REMAX. Tested: local render at 1280 px light and 400 px dark, no overflow or script errors. Not tested: db sync in the live viewer, phone.
 
