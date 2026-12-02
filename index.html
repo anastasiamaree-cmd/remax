@@ -230,7 +230,10 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <section class="view" id="v-site-check" hidden>
   <div class="statement">
     <div class="label" id="weekLabel"></div>
-    <p class="lede" style="margin:0">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday.</p>
+    <div>
+      <p class="lede" style="margin:0 0 16px">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday. The write-up for the team goes in Notion, one page per week.</p>
+      <a class="link" id="qaLink" target="_blank" rel="noopener" href="https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac">Latest QA page in Notion <span aria-hidden="true">→</span></a>
+    </div>
   </div>
   <div class="grid3" id="sitecheck"></div>
   <div class="grid2">
@@ -390,7 +393,7 @@ const SITECHECK = [
     ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a Notion task."]
   ]}
 ];
-const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
+const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", notion:"https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac", r:{
   "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
   "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","AUT, HRV, N/A"], "sc-price":["Fail","Turkish listings under the minimum"],
   "sc-speed":["Pass","2–3 s"], "sc-map":["Recheck","Hover was instant; click a country next time"], "sc-listing":["Pass",""], "sc-roomvo":["Pass","5–9 s render"],
@@ -431,7 +434,7 @@ const LINKLIST = [
 ];
 const SOURCES = [
   ["Task board","Notion Project Tasks (the team works there)","Live in Notion"],
-  ["Site check results","Weekly check of remax.eu","Weekly"],
+  ["Site check results","Weekly check of remax.eu; write-up in Notion (REMAX // QA <date>)","Weekly"],
   ["Issues, latest, calls","Notion, Gmail, Slack, Google Calendar","Claude, on request"],
   ["Ticks","This page","Live"]
 ];
@@ -564,7 +567,7 @@ function renderOverview(){
   if(H){ const pd=new Date(today.getFullYear(), today.getMonth()-1, 15); const pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0"); const prow=H.months.find(m=>m[0]===pk);
     if(prow && prow[1]==null) rows.push(["Log "+MONTH_LONG[pd.getMonth()]+" hours","The month is closed and not logged. Ask Milutin for his charge, add your hours, update Sitecare Tracking.","overdue",true,{text:"Open the log", href:LINKS.sitecare}]); }
   if(H && !H.monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
-  if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the results", view:"site-check"}]);
+  if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin. Tasks are in Notion.","today",true,{text:"Open the QA page", href:SITE_RESULTS.notion}]);
   if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);

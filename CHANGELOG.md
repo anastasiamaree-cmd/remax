@@ -1,5 +1,8 @@
 # Changelog
 
+## v8 · 2 Dec 2026
+First Notion QA page (REMAX // QA December 2, under Sitecare Tracking) plus four tasks in Project Tasks, linked both ways. Site check tab and Next up link to the latest QA page.
+
 ## v7 · 2 Dec 2026
 Board retired: Notion stays the team board. Overview now counts failed site checks and flags last month's hours when not logged. Room is for Anastasia; Notion for the team.
 

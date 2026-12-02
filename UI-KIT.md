@@ -37,4 +37,5 @@ Ticks: `localStorage` key `remax-room-v1` (migrates the v1 key `remax_dashboard_
 Edit → syntax check + one screenshot (fonts copied locally for the preview) (desktop and 400 px) → publish to the same URL → add a line to `CHANGELOG.md` → commit.
 
 ## Site QA
+Weekly write-up: a Notion page "REMAX // QA <date>" under Sitecare Tracking, in the DSP QA format (Critical / Major / Minor / Decisions / Not checked / Passed; owner tags Dev, REMAX, Decision). Each fix also gets a Project Tasks entry linked from its item. Set `SITE_RESULTS.notion` to the latest page.
 remax.eu and staging2 sit behind a Cloudflare challenge that blocks cloud sessions. Run the checklist from Anastasia's own browser (Claude in Chrome) and paste the results back.
