@@ -10,7 +10,7 @@ Read this first in any new session that touches the page.
 - **Audience:** Anastasia's personal room (managers optional). Was shared with the organization. Developers see the board, site check, waiting list and account info. Hours, money, Anastasia's own to-dos, questions for Hanna and the monthly routine live in db doc `private/room` (rule: read and write at editor level), so only Anastasia and people she gives edit access see them. Never put money, rates or notes about people into the page source.
 
 ## Board
-Retired 2 Dec. The task board lives in Notion (Project Tasks) and is the team's source of truth. The room links to it. Old `board` docs remain in the db, unused.
+Retired 2 Dec. The task board lives in Notion: "RE/MAX ↔ Weather — Task Board" (`collection://428aa4cf-4ca9-819b-b0e0-000b1826960e`, inline on Sitecare Tracking, client-facing). The old Project Tasks database is archived ("Archived Board (pre-Dec 2026)"); never add to it. Always re-fetch the Sitecare Tracking page before writing. The room links to it. Old `board` docs remain in the db, unused.
 
 ## Colour
 Ink and white first. Butter yellow (`--sun`, brand kournikova) for attention. Priority: High tomato, Medium yellow, Low French gray. Lanes: To Do gray, In Progress yellow, On Hold cool gray, In Development sky, Ready for Release chlorine, Deployed ink.
@@ -25,7 +25,7 @@ Rules: never invent. Change an item only when a source says so; otherwise list i
 |---|---|
 | Client hours (`months` in private/room) | Notion page "Used Hours Status" (428aa4cf4ca981e5a4f2d980b6c0a564) under Sitecare Tracking |
 | Team time (`SCORO`) | Scoro project 568 time entries (PM time only; dev time is not in Scoro) |
-| Board | Notion Project Tasks `collection://2e3aa4cf-4ca9-80f2-88db-000b3484a155`, later the new client board |
+| Board | Notion "RE/MAX ↔ Weather — Task Board" `collection://428aa4cf-4ca9-819b-b0e0-000b1826960e` (fields: Task, Status lanes, Priority, Department, Requested by, Assignee, Notes, Due Date) |
 | To-dos, questions | Notion "My RE/MAX To-Dos", "Questions for Hanna (batch)" |
 | Cost | Scoro project 568, Milutin's monthly charge. Sergio not counted (Hanna, 28 Nov). |
 | Latest, calls | Gmail, Slack (#remax, #daily-sync, DMs), Google Calendar |
@@ -37,5 +37,5 @@ Ticks: `localStorage` key `remax-room-v1` (migrates the v1 key `remax_dashboard_
 Edit → syntax check + one screenshot (fonts copied locally for the preview) (desktop and 400 px) → publish to the same URL → add a line to `CHANGELOG.md` → commit.
 
 ## Site QA
-Weekly write-up: a Notion page "REMAX // QA <date>" under Sitecare Tracking, in the DSP QA format (Critical / Major / Minor / Decisions / Not checked / Passed; owner tags Dev, REMAX, Decision). Each fix also gets a Project Tasks entry linked from its item. Set `SITE_RESULTS.notion` to the latest page.
+Weekly write-up: a Notion page "REMAX // QA <date>" under Sitecare Tracking, in the DSP QA format (Critical / Major / Minor / Decisions / Not checked / Passed; owner tags Dev, REMAX, Decision). Each fix gets a Task Board entry linked from its item; update an existing task instead of adding a duplicate. The board is client-facing, so keep task text client-appropriate. Set `SITE_RESULTS.notion` to the latest page.
 remax.eu and staging2 sit behind a Cloudflare challenge that blocks cloud sessions. Run the checklist from Anastasia's own browser (Claude in Chrome) and paste the results back.

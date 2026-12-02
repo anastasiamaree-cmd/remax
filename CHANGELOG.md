@@ -1,5 +1,8 @@
 # Changelog
 
+## v10 · 2 Dec 2026
+Fixed: QA tasks were added to the archived Project Tasks board. Now on the new RE/MAX ↔ Weather Task Board (2 new, 2 existing updated). Room links point to the new board.
+
 ## v9 · 2 Dec 2026
 November logged: 16 h (Notion page Used Hours Status, now the hours source). Year to date 148 of 180 h. History notes added to the two API tasks in Notion.
 
