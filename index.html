@@ -388,7 +388,7 @@ const TODOS = {
     ["mine-6","Share Misha's WhatsApp in #remax","","Urgent path while repo ownership is open."],
     ["mine-7","Update the Sitecare Tracking hours log","monthly",""],
     ["mine-8","Run the weekly site check","weekly",""],
-    ["mine-10","Send the 2 Dec site-check findings to Milutin","2 Dec","Price filter, speed drop, country filter, staging hero links."],
+    ["mine-10","Send the 2 Dec site-check findings","2 Dec","Stefan: price filter, country filter. Milutin: speed drop, staging behind production."],
     ["mine-9","Track hours against ~15 h; tell Lisa or Stefan early if a month will run over","monthly",""]
   ],
   wait:[
@@ -415,10 +415,10 @@ const BOARD = [
   {t:"SEO & GEO improvements", lane:"In Progress", who:"Sergio", src:"Notion", href:N("421aa4cf4ca980bc8532f15bbf64f6c2")},
   {t:"Listing portal checks", lane:"In Progress", who:"", src:"Notion", href:N("421aa4cf4ca980d69c77d6b26ab0d49e")},
   {t:"WordPress core, plugin and theme updates", lane:"In Progress", who:"", src:"Notion", note:"Recurring.", href:N("2e3aa4cf4ca9809f8ff6ead640c0fd67")},
-  {t:"Minimum price filter lets cheaper listings through", lane:"To Do", who:"Milutin", due:"High", src:"Site check 2 Dec", note:"€300k+ search returns Turkish listings from €22,638. Request sends priceMin=300000&currency=EUR, so likely conversion on the API side. Confirm, then pass to Stefan/Sushant. Example: remax.eu/property?id=986349"},
+  {t:"Minimum price filter lets cheaper listings through", lane:"To Do", who:"Stefan (REMAX)", due:"High", src:"Site check 2 Dec", note:"€300k+ search returns Turkish listings from €22,638. The site sends priceMin=300000&currency=EUR correctly, so the conversion happens in REMAX's listings API. Example: remax.eu/property?id=986349"},
   {t:"Performance dropped: desktop 65 (was 84)", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"Mobile 79. Real-user data fails Core Web Vitals: LCP 5.3 s, CLS 0.59. Cold homepage load about 7.5 s. Rerun PageSpeed a few times before reporting."},
-  {t:"Country filter: AUT, HRV and N/A entries", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"Raw codes duplicate Austria and Croatia. Find out if it's our mapping or REMAX's data."},
-  {t:"Staging hero missing two links", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"\"Sell a home\" and \"Join our family\" are on production, not on staging2. Check before the next deploy."},
+  {t:"Country filter: AUT, HRV and N/A entries", lane:"To Do", who:"Stefan (REMAX)", src:"Site check 2 Dec", note:"Raw codes duplicate Austria and Croatia; N/A = listings without a country. Listing data from REMAX's API."},
+  {t:"Staging behind production: two hero links", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"\"Sell a home\" and \"Join our family\" are live on remax.eu but missing on staging2.remax.eu. A staging-to-production deploy could remove them."},
   {t:"Technical audit and prioritised fix list", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Core Web Vitals, WP and Elementor clean-up."},
   {t:"GitHub repo ownership transfer", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Misha owns both repos."},
   {t:"Semantic structure optimisation on listing pages", lane:"To Do", who:"", src:"Call 26 Nov", note:"Missing H1. Baseline fix, no client sign-off needed."},
@@ -491,7 +491,7 @@ const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
   "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
   "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","AUT, HRV, N/A"], "sc-price":["Fail","Turkish listings under the minimum"],
   "sc-speed":["Pass","2–3 s"], "sc-map":["Recheck","Hover was instant; click a country next time"], "sc-listing":["Pass",""], "sc-roomvo":["Pass","5–9 s render"],
-  "sc-chat":["Pass",""], "sc-psi":["Fail","Desktop 65, mobile 79"], "sc-staging":["Fail","Hero links missing on staging"]
+  "sc-chat":["Pass",""], "sc-psi":["Fail","Desktop 65, mobile 79"], "sc-staging":["Fail","Staging lacks two hero links that production has"]
 }};
 const WHO = [
   ["Listings data, API, countries, currency","Stefan or Sushant (REMAX)","Email, copy Milutin"],
@@ -647,7 +647,7 @@ function renderOverview(){
   if(!monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
   if(!isDone("mine-3")) rows.push(["Send the board proposal","Lanes, assignees, requesting department. Decide Notion or Jira first.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, {text:"Open the board", view:"board"}]);
   const fails=Object.values(SITE_RESULTS.r).filter(r=>r[0]==="Fail").length;
-  if(fails && !isDone("mine-10")) rows.push(["Send the site-check findings to Milutin", fails+" checks failed on "+fmt(SITE_RESULTS.date)+". Price filter first.","today",true,{text:"See the cards", view:"board"}]);
+  if(fails && !isDone("mine-10")) rows.push(["Send the site-check findings", fails+" checks failed on "+fmt(SITE_RESULTS.date)+". API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the cards", view:"board"}]);
   if(!isDone("mine-4")) rows.push(["Book the client check-in","Hanna promised the client weekly slots on 26 Nov. Nothing is booked.","open", false]);
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false]);
