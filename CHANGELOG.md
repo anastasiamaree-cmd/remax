@@ -1,5 +1,8 @@
 # Changelog
 
+## v6 · 2 Dec 2026
+Shared board in the db: drag or menu to move, add cards. Hours, money and personal PM notes moved out of the page into an editors-only db doc. Colour for priority and lane status, butter yellow for attention. Tested: local render with a mock store as owner and as a non-editor (no money in the page, Hours tab hidden), drag menu moves a card; live store checked at 'interact' level: private doc unreadable, board readable.
+
 ## v4 · 2 Dec 2026
 First site check (run by Claude in Chrome on Anastasia's browser; the cloud session is blocked by Cloudflare). Results shown per check, four new board cards for Milutin, two new issues, reworded cookie, language and map checks. Week 49 ticks merged into the db.
 

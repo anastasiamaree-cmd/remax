@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Libre+Caslon+Display&display=swap">
 <style>
-/* Layout: The Weather design system. Monochrome white and ink, square corners, no shadows or gradients. Big Caslon for statements and big numbers, Museo Sans for everything else. Section = label left, content right; section headers = label, count, rule. One theme, as in the system. */
+/* Layout: The Weather design system. Monochrome white and ink with the brand's butter yellow for attention, plus photo-palette colours only for priority and status; square corners, no shadows or gradients. Big Caslon for statements and big numbers, Museo Sans for everything else. Section = label left, content right; section headers = label, count, rule. One theme, as in the system. */
 @font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-300.woff2") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-700.woff2") format("woff2");font-weight:600 700;font-display:swap}
@@ -12,6 +12,7 @@
 :root{
   --surface:#ffffff; --surface-alt:#f5f5f5; --ink:#1c181a; --muted:#737373; --rule:#d9d9d9;
   --french-gray:#d2d0dc; --cool-gray:#a4a1ba; --chart-bar:#d1d1d1;
+  --sun:#fff082; --tomato:#c9341f; --sky:#9cc9ff; --chlorine:#5ccfc6; --on-tomato:#ffffff;
   --serif:"Big Caslon","Libre Caslon Display",Georgia,serif;
   --sans:"Museo Sans",museo-sans,Inter,system-ui,sans-serif;
   color-scheme:light;
@@ -69,6 +70,7 @@ section.view{display:flex;flex-direction:column;gap:64px}
 .statement{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:30px;align-items:start}
 @media (max-width:760px){.statement{grid-template-columns:minmax(0,1fr);gap:10px}}
 .statement .label{padding-top:12px}
+.statement mark{background:none;box-shadow:inset 0 -0.42em 0 var(--sun);color:inherit;padding:0 2px}
 .statement p.serif{font-size:clamp(28px,4.4vw,45.75px);line-height:1.3}
 
 /* figures */
@@ -90,6 +92,11 @@ a.fig:hover .k{text-decoration:underline}
 .row .act{margin-top:10px}
 .tag{display:inline-block;font:500 12px/16px var(--sans);padding:4px 8px;border:1px solid var(--ink);white-space:nowrap}
 .tag.fill{background:var(--ink);color:var(--surface)}
+.tag.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.tag.p-High{background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
+.tag.p-Medium{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.tag.p-Low{background:var(--french-gray);border-color:var(--french-gray);color:var(--ink)}
+.tag.fail{background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
 .tag.soft{border-color:var(--rule);background:var(--surface-alt)}
 
 /* checklists */
@@ -164,17 +171,39 @@ th{font-weight:500;border-bottom:1px solid var(--ink)}
 
 footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;line-height:16px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* board: lanes, colour by status, drag and move */
+.lane{border-top:4px solid var(--lane,var(--rule));padding-top:10px}
+.lane.over{background:var(--surface-alt)}
+.lane[data-lane="To Do"]{--lane:var(--french-gray)}
+.lane[data-lane="In Progress"]{--lane:var(--sun)}
+.lane[data-lane="On Hold"]{--lane:var(--cool-gray)}
+.lane[data-lane="In Development"]{--lane:var(--sky)}
+.lane[data-lane="Ready for Release"]{--lane:var(--chlorine)}
+.lane[data-lane="Deployed"]{--lane:var(--ink)}
+.card[draggable="true"]{cursor:grab}
+.card.dragging{opacity:.4}
+.card.prio-High{box-shadow:inset 3px 0 0 var(--tomato);padding-left:10px}
+.card select{font:300 13px/18px var(--sans);color:var(--ink);background:var(--surface);border:0;border-bottom:1px solid var(--ink);padding:2px 0;max-width:100%;cursor:pointer}
+.add{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;line-height:16px}
+.field input,.field select{font:300 15px/22px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:6px 0;min-width:0}
+.field input:focus,.field select:focus{outline:none;box-shadow:inset 0 -1px 0 var(--ink)}
+.f-title{flex:1 1 280px}
+.board-msg{margin-bottom:16px}
+.lock{background:var(--surface-alt);padding:16px 18px;max-width:62ch}
 </style>
 
 <header class="top wrap">
   <div class="top-meta small">
-    <span>The Weather · internal · managers and project team</span>
+    <span>The Weather · internal · REMAX team</span>
     <span class="save" id="saveState">Saved in this browser</span>
   </div>
   <div class="title-row">
     <div>
       <h1>REMAX Europe</h1>
-      <p class="sub label" id="hdrStatus">Sitecare retainer · about 15 h a month</p>
+      <p class="sub label">Sitecare retainer</p>
     </div>
     <div class="top-links">
       <a class="link" href="https://remax.eu" target="_blank" rel="noopener">Production <span aria-hidden="true">→</span></a>
@@ -187,17 +216,17 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <nav class="tabs" aria-label="Sections">
   <div class="wrap tablist" role="tablist">
     <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
-    <button class="tab" role="tab" data-view="todos" aria-selected="false">To-dos<span class="n" id="tcTodos"></span></button>
     <button class="tab" role="tab" data-view="board" aria-selected="false">Board<span class="n" id="tcBoard"></span></button>
+    <button class="tab" role="tab" data-view="todos" aria-selected="false">To-dos<span class="n" id="tcTodos"></span></button>
     <button class="tab" role="tab" data-view="site-check" aria-selected="false">Site check<span class="n" id="tcCheck"></span></button>
-    <button class="tab" role="tab" data-view="hours" aria-selected="false">Hours</button>
+    <button class="tab" role="tab" data-view="hours" aria-selected="false" id="tabHours" hidden>Hours</button>
     <button class="tab" role="tab" data-view="account" aria-selected="false">Account</button>
   </div>
 </nav>
 
 <main class="wrap">
 
-<!-- OVERVIEW: three things only -->
+<!-- OVERVIEW -->
 <section class="view" id="v-overview">
   <div class="statement">
     <div class="label" id="monthLabel"></div>
@@ -205,15 +234,31 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
   </div>
   <div class="figures" id="figures"></div>
   <div class="block">
-    <div class="sh"><span class="label">Next up</span><span class="small muted">worked out from dates and ticks</span></div>
+    <div class="sh"><span class="label">Next up</span><span class="small muted">worked out from dates, the board and ticks</span></div>
     <div class="rows" id="nextUp"></div>
+  </div>
+</section>
+
+<!-- BOARD -->
+<section class="view" id="v-board" hidden>
+  <div>
+    <p class="lede">The six lanes agreed with REMAX on 26 Nov. Drag a card to another lane, or use its menu. Everyone on the team sees the same board. Changes here don't reach Notion by themselves; Claude syncs them on request.</p>
+    <form class="add" id="addForm" hidden>
+      <div class="field f-title"><label for="newTitle">New card</label><input id="newTitle" maxlength="160" placeholder="What needs doing" required></div>
+      <div class="field"><label for="newWho">Owner</label><input id="newWho" maxlength="40" list="ownerList" placeholder="Unassigned"><datalist id="ownerList"></datalist></div>
+      <div class="field"><label for="newPrio">Priority</label><select id="newPrio"><option value="">None</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+      <button class="btn" type="submit">Add to To Do</button>
+    </form>
+    <p class="small muted board-msg" id="boardMsg"></p>
+    <div class="filters" id="boardFilters" role="group" aria-label="Filter by owner"></div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
   </div>
 </section>
 
 <!-- TO-DOS -->
 <section class="view" id="v-todos" hidden>
   <div class="grid2">
-    <div class="block">
+    <div class="block" id="mineBlock" hidden>
       <div class="sh"><span class="label">Mine</span><span class="small" id="cMine"></span></div>
       <ul class="check" id="l-mine"></ul>
       <p class="small muted" style="margin-top:12px">Master list: <a href="https://app.notion.com/p/424aa4cf4ca98114b399e00779f700c3" target="_blank" rel="noopener">My REMAX To-Dos in Notion</a>.</p>
@@ -223,7 +268,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
         <div class="sh"><span class="label">Waiting on others</span><span class="small" id="cWait"></span></div>
         <ul class="check" id="l-wait"></ul>
       </div>
-      <div class="block">
+      <div class="block" id="hannaBlock" hidden>
         <div class="sh"><span class="label">Questions for Hanna</span><span class="small" id="cHanna"></span></div>
         <ul class="check" id="l-hanna"></ul>
       </div>
@@ -231,67 +276,47 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
   </div>
 </section>
 
-<!-- BOARD -->
-<section class="view" id="v-board" hidden>
-  <div>
-    <p class="lede">The six lanes agreed on the 26 Nov call. Cards come from the Notion Project Tasks database and the call action items. Not started shows as To Do, In progress as In Progress, Done as Deployed.</p>
-    <div class="filters" id="boardFilters" role="group" aria-label="Filter by owner"></div>
-    <div class="board-wrap"><div class="board" id="board"></div></div>
-  </div>
-</section>
-
 <!-- SITE CHECK -->
 <section class="view" id="v-site-check" hidden>
   <div class="statement">
     <div class="label" id="weekLabel"></div>
-    <div>
-      <p class="lede" style="margin:0">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday.</p>
-    </div>
+    <p class="lede" style="margin:0">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday.</p>
   </div>
   <div class="grid3" id="sitecheck"></div>
   <div class="grid2">
     <div class="block">
       <div class="sh"><span class="label">Something broke: who gets it</span></div>
       <div class="tbl"><table id="whoTbl"></table></div>
-      <p class="small muted" style="margin-top:12px">Client requests come in by email. Copy Milutin on dev tasks and Sergio on SEO, GEO and analytics. Keep Milutin off budget threads.</p>
+      <p class="small muted" style="margin-top:12px">Client requests come in by email. Copy Milutin on dev tasks and Sergio on SEO, GEO and analytics.</p>
     </div>
-    <div class="block">
+    <div class="block" id="monthlyBlock" hidden>
       <div class="sh"><span class="label">Every month</span><span class="small" id="cMonthly"></span></div>
       <ul class="check" id="l-monthly"></ul>
     </div>
   </div>
 </section>
 
-<!-- HOURS -->
+<!-- HOURS (editors only, data from the private store) -->
 <section class="view" id="v-hours" hidden>
-  <div class="grid2">
-    <div class="block">
-      <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Sitecare Tracking</span></div>
-      <div class="chart">
-        <div class="yax" id="yax"></div>
-        <div><div class="plot" id="plot"></div><div class="xax" id="xax"></div></div>
-      </div>
-      <p class="small muted" style="margin-top:16px">Black bars: months over the 15 h average. Dashed: not logged yet. The client expects 15 h on average, not every month.</p>
-    </div>
-    <div class="col">
+  <div id="hoursLocked" class="lock">Hours and budget are visible to Anastasia and the people she gives edit access.</div>
+  <div id="hoursBody" hidden>
+    <div class="grid2">
       <div class="block">
-        <div class="sh"><span class="label">Year to date</span></div>
-        <div id="ytd"></div>
+        <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Sitecare Tracking</span></div>
+        <div class="chart">
+          <div class="yax" id="yax"></div>
+          <div><div class="plot" id="plot"></div><div class="xax" id="xax"></div></div>
+        </div>
+        <p class="small muted" style="margin-top:16px">Black bars: months over the 15 h average. Dashed: not logged yet. The client expects 15 h on average, not every month.</p>
       </div>
-      <div class="block">
-        <div class="sh"><span class="label">Two different hour counts</span></div>
-        <div id="scoro"></div>
+      <div class="col">
+        <div class="block"><div class="sh"><span class="label">Year to date</span></div><div id="ytd"></div></div>
+        <div class="block"><div class="sh"><span class="label">Two different hour counts</span></div><div id="scoro"></div></div>
       </div>
     </div>
-  </div>
-  <div class="grid2">
-    <div class="block">
-      <div class="sh"><span class="label">Margin</span><span class="small muted">cost under 40% of fee</span></div>
-      <div id="margin"></div>
-    </div>
-    <div class="block">
-      <div class="sh"><span class="label">A month's cost</span></div>
-      <div class="tbl"><table id="costModel"></table></div>
+    <div class="grid2" style="margin-top:64px">
+      <div class="block"><div class="sh"><span class="label">Margin</span><span class="small muted">cost under 40% of fee</span></div><div id="margin"></div></div>
+      <div class="block"><div class="sh"><span class="label">A month's cost</span></div><div class="tbl"><table id="costModel"></table></div></div>
     </div>
   </div>
 </section>
@@ -300,7 +325,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <section class="view" id="v-account" hidden>
   <div class="grid3">
     <div class="block">
-      <div class="sh"><span class="label">Open issues</span><span class="small muted">from the handover</span></div>
+      <div class="sh"><span class="label">Open issues</span><span class="small muted">from the handover and site checks</span></div>
       <div class="rows" id="issues"></div>
     </div>
     <div class="block">
@@ -323,7 +348,6 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
   <div class="block">
     <div class="sh"><span class="label">Where the data comes from</span></div>
     <div class="tbl"><table id="sources"></table></div>
-    <p class="small muted" style="margin-top:12px">Ticks are saved in this browser and in the page's own storage, so they survive a cleared browser. Notion stays the master list for to-dos.</p>
   </div>
 </section>
 
@@ -336,122 +360,54 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <script>
 (function(){
 "use strict";
-/* ============ DATA: the only part a refresh changes ============ */
+/* ============ PUBLIC DATA: shown to everyone who can open the page ============
+   Hours, money, Anastasia's own to-dos and questions live in the private store
+   (db doc private/room, readable by editors only). The board lives in db collection "board". */
 const REFRESHED = "2026-12-02";
+const PROPOSAL_DUE = "2026-12-10";
 
 const N = id => "https://app.notion.com/p/"+id;
 const LINKS = {
   sitecare: N("2e3aa4cf4ca980baa33bc8a40833f448"),
-  todos: N("424aa4cf4ca98114b399e00779f700c3"),
   reference: N("424aa4cf4ca981b0b5b7c5a8e3c5d473"),
-  hanna: N("424aa4cf4ca9817a9d6bfd193d488e22"),
   calls: N("424aa4cf4ca980e583b9e0870b8f2bb0"),
   handover: N("421aa4cf4ca980a488d7dbfa4574aa36"),
   tasksDb: N("2e3aa4cf4ca98092803ed50444e8399a"),
   prod: "https://remax.eu",
   staging: "https://staging2.remax.eu",
   seo: "https://the-weather-o.agencyanalytics.app/report/14112235/tkn.1fd587c94f569ce8ec19bdf400bec253",
-  scoro: "https://theweather.scoro.com/projects/view/568/finances?retainerPeriodId=867",
   psi: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fremax.eu%2F"
 };
 
-const RETAINER = {hoursPerMonth:15, yearHours:180, fee:1275, yearFee:15300, costCap:0.40};
-
-/* client hours: "Used Hours Status" in Notion Sitecare Tracking; null = not logged there yet */
-const MONTHS = [
-  ["2026-01",17],["2026-02",20],["2026-03",16],["2026-04",12.5],["2026-05",10.5],["2026-06",14.5],
-  ["2026-07",6.5],["2026-08",16],["2026-09",4],["2026-10",15],["2026-11",null],["2026-12",null]
+const WAITING = [
+  ["wait-1","Milutin: full technical audit and prioritised fix list","","Core Web Vitals failing."],
+  ["wait-2","Milutin: move the GitHub repos away from Misha","","Fallback is a fork."],
+  ["wait-3","Sergio: his SEO and GEO findings as a list to share","",""],
+  ["wait-4","Sergio: follow up with Misha","","No reply as of 26 Nov."]
 ];
-/* team time logged in Scoro, project 568 (PM time only; dev time is not in Scoro) */
-const SCORO = {
-  "2026-10": {total:1.4, people:[["Hanna",1.4]]},
-  "2026-11": {total:6.7, people:[["Hanna",4.6],["Anastasia",2.1]]}
-};
-
-const COST = {
-  logged:620, loggedNote:"Labour cost logged in Scoro, Jan to 26 Nov 2026, mostly Hanna's and Chris's time. Milutin's hours and Sergio's flat rate are not in it, so read it as a floor.",
-  rules:[
-    ["You","Your hours × your internal rate","Rate not set yet"],
-    ["Milutin","The amount he charges for the month","Ask at month end. His Scoro account is inactive."],
-    ["Sergio","Not counted","Flat monthly rate, no time tracking (Hanna, 28 Nov)"],
-    ["Hanna, Chris","Whatever they log in Scoro","Handover month only"]
-  ]
-};
-
-const TODOS = {
-  mine:[
-    ["mine-3","Propose the working method and new board to REMAX","10 Dec","Due 1–2 weeks after the 26 Nov call, per Stefan."],
-    ["mine-2","Restructure the board: six lanes, assignee and requesting-department fields","","Use professional task names, e.g. \"semantic structure optimisation\", not \"missing H1\"."],
-    ["mine-1","Decide Notion or Jira for the client board","","Check first whether REMAX people can be free guest assignees in Notion."],
-    ["mine-4","Set up the recurring check-in with the client","","Hanna's 26 Nov email to the client says weekly. The call summary says bi-weekly."],
-    ["mine-5","Send the intro email naming Milutin (dev) and Sergio (SEO)","","Hanna's 26 Nov email may already cover this. Check before sending."],
-    ["mine-6","Share Misha's WhatsApp in #remax","","Urgent path while repo ownership is open."],
-    ["mine-7","Update the Sitecare Tracking hours log","monthly",""],
-    ["mine-8","Run the weekly site check","weekly",""],
-    ["mine-10","Send the 2 Dec site-check findings","2 Dec","Stefan: price filter, country filter. Milutin: speed drop, staging behind production."],
-    ["mine-9","Track hours against ~15 h; tell Lisa or Stefan early if a month will run over","monthly",""]
-  ],
-  wait:[
-    ["wait-1","Milutin: full technical audit and prioritised fix list","","Core Web Vitals failing, desktop score 84."],
-    ["wait-2","Milutin: move the GitHub repos away from Misha","","Fallback is a fork."],
-    ["wait-3","Sergio: his SEO and GEO findings as a list to share","",""],
-    ["wait-4","Sergio: follow up with Misha","","No reply as of 26 Nov."]
-  ],
-  hanna:[
-    ["hanna-1","Weekly or bi-weekly check-in?","","Her 26 Nov email to the client says once a week."],
-    ["hanna-2","Should Yelyzaveta join the check-ins?","",""],
-    ["hanna-3","Can the old 2025 \"Re/max - Sitecare\" page be archived?","",""],
-    ["hanna-4","Any context on Scoro project #395 (on hold since 2024)?","",""],
-    ["hanna-5","Milutin's Scoro account is inactive. Reactivate, or do I log his hours?","",""],
-    ["hanna-7","Is \"K.K.T.C.\" as its own country in the filter a deliberate REMAX choice?","","Better asked to Lisa. It comes from REMAX's data."],
-    ["hanna-6","Sergio has no Scoro account because of his flat rate?","","Answered 28 Nov: yes, don't count his cost."]
-  ]
-};
-const SOURCE_DONE = {"hanna-6":true};
 
 const LANES = ["To Do","In Progress","On Hold","In Development","Ready for Release","Deployed"];
-const BOARD = [
-  {t:"Working method and new board proposal", lane:"In Progress", who:"Anastasia", due:"10 Dec", src:"Call 26 Nov", note:"Board table in progress (your 30 Nov sync)."},
-  {t:"SEO & GEO improvements", lane:"In Progress", who:"Sergio", src:"Notion", href:N("421aa4cf4ca980bc8532f15bbf64f6c2")},
-  {t:"Listing portal checks", lane:"In Progress", who:"", src:"Notion", href:N("421aa4cf4ca980d69c77d6b26ab0d49e")},
-  {t:"WordPress core, plugin and theme updates", lane:"In Progress", who:"", src:"Notion", note:"Recurring.", href:N("2e3aa4cf4ca9809f8ff6ead640c0fd67")},
-  {t:"Minimum price filter lets cheaper listings through", lane:"To Do", who:"Stefan (REMAX)", due:"High", src:"Site check 2 Dec", note:"€300k+ search returns Turkish listings from €22,638. The site sends priceMin=300000&currency=EUR correctly, so the conversion happens in REMAX's listings API. Example: remax.eu/property?id=986349"},
-  {t:"Performance dropped: desktop 65 (was 84)", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"Mobile 79. Real-user data fails Core Web Vitals: LCP 5.3 s, CLS 0.59. Cold homepage load about 7.5 s. Rerun PageSpeed a few times before reporting."},
-  {t:"Country filter: AUT, HRV and N/A entries", lane:"To Do", who:"Stefan (REMAX)", src:"Site check 2 Dec", note:"Raw codes duplicate Austria and Croatia; N/A = listings without a country. Listing data from REMAX's API."},
-  {t:"Staging behind production: two hero links", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"\"Sell a home\" and \"Join our family\" are live on remax.eu but missing on staging2.remax.eu. A staging-to-production deploy could remove them."},
-  {t:"Technical audit and prioritised fix list", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Core Web Vitals, WP and Elementor clean-up."},
-  {t:"GitHub repo ownership transfer", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Misha owns both repos."},
-  {t:"Semantic structure optimisation on listing pages", lane:"To Do", who:"", src:"Call 26 Nov", note:"Missing H1. Baseline fix, no client sign-off needed."},
-  {t:"\"Find your home\" map hangs about 40 s", lane:"To Do", who:"", src:"Handover"},
-  {t:"Listings API: slow portal, wrong countries", lane:"To Do", who:"REMAX tech", src:"Handover", note:"Data issue on REMAX's API. Shows on staging and production."},
-  {t:"Chat widget: deploy staging2 changes and prod API address", lane:"To Do", who:"", src:"Sitecare log", note:"Andrija asked on 21 Oct. Check whether it shipped."},
-  {t:"Troubleshooting", lane:"To Do", who:"", src:"Notion", href:N("303aa4cf4ca98019ab9fe7e0760d9028")},
-  {t:"Content edits & support", lane:"To Do", who:"", src:"Notion", href:N("2e3aa4cf4ca98036b4b7f2b7b82940b2")},
-  {t:"Contact form spam fix", lane:"Deployed", who:"", src:"Notion", note:"Cloudflare Turnstile live 13 Oct.", href:N("415aa4cf4ca980248c3ec1735ba68911")},
-  {t:"Roomvo support", lane:"Deployed", who:"", src:"Notion", href:N("415aa4cf4ca980bab985c229adb08fa8")},
-  {t:"Pushing changes in GitHub", lane:"Deployed", who:"", src:"Notion", href:N("415aa4cf4ca980f6bbdac4e5f8d16ea5")}
-];
+const PRIO_RANK = {High:0, Medium:1, Low:2, "":3};
 
 const ISSUES = [
-  ["High","Listings portal slow, wrong countries showing","Data issue on REMAX's own API, now on staging and production."],
-  ["High","Minimum price filter broken","Listings far below the minimum show up, all priced in Turkish lira so far. Found 2 Dec."],
+  ["High","Minimum price filter broken","Listings far below the minimum show up, all priced in Turkish lira so far. REMAX API. Found 2 Dec."],
   ["High","Core Web Vitals failing","Desktop score 65 on 2 Dec (84 on 26 Nov). Real users: LCP 5.3 s, CLS 0.59."],
+  ["High","Listings portal slow, wrong countries","Data issue on REMAX's API, on staging and production."],
   ["Medium","Country filter shows AUT, HRV, N/A","Duplicates of Austria and Croatia, plus listings without a country."],
-  ["Medium","\"Find your home\" map slow","Triggers a full search and hangs about 40 seconds."],
+  ["Medium","Homepage Europe map: full search hangs","About 40 seconds, per the handover."],
   ["Medium","GitHub depends on Misha","He owns both repos and is slow to reply. Can block merges."],
   ["Low","Listing pages missing H1","Flagged by Sergio."]
 ];
 
 const UPDATES = [
-  ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. Cards on the board for Milutin.","Site check"],
-  ["2026-11-30","Started the board restructure. Plan: finalise the table, send it to the client and set up a weekly call.","Your #daily-sync"],
-  ["2026-11-28","Hanna: don't count Sergio's cost for REMAX, he is on a flat rate. How Milutin's hours are tracked is still open.","Slack DM"],
-  ["2026-11-27","Hanna: the client rebranded. Write REMAX, no slash.","#daily-sync"],
-  ["2026-11-26","Hanna to the client: you are the contact from now on. Copy Milutin on dev, Sergio on SEO. We owe a better task tracker and a weekly 15-min stand-up with time slots.","Gmail"],
+  ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. API issues go to Stefan, speed and staging to Milutin.","Site check"],
+  ["2026-11-30","Board restructure started.","#daily-sync"],
+  ["2026-11-27","The client rebranded. Write REMAX, no slash.","#daily-sync"],
+  ["2026-11-26","Anastasia is the client contact from now on. Milutin is copied on dev requests, Sergio on SEO. A weekly 15-min stand-up with the client is planned.","Gmail"],
   ["2026-11-26","Client call and internal call. Old board declared obsolete. New lanes agreed.","Notion call notes"],
-  ["2026-11-25","Hanna to the client: new team, plus SEO, GEO and AI-search reporting added to the retainer at no price change.","Gmail"],
+  ["2026-11-25","New team introduced to the client. SEO, GEO and AI-search reporting added to the retainer.","Gmail"],
   ["2026-11-23","Handover recording with Hanna and Milutin.","Calendar, Drive"],
-  ["2026-11-11","Yelyzaveta's escalation: unanswered requests, quality, slow security handling, stale board.","Gmail"]
+  ["2026-11-11","Client escalation: unanswered requests, quality, slow security handling, stale board.","Gmail"]
 ];
 
 const CALLS = [
@@ -468,7 +424,7 @@ const SITECHECK = [
     ["sc-lang","Open a listing from a non-English country","The text reads properly. The site has no language switcher; ask Milutin how listing translations work."]
   ]},
   {g:"Listings portal", items:[
-    ["sc-country","Open the country filter","Only REMAX Europe countries. Extra countries mean the API issue is back."],
+    ["sc-country","Open the country filter","Only REMAX Europe countries, each once. Extra entries mean the API issue is back."],
     ["sc-price","Search with a minimum price","No results below that price."],
     ["sc-speed","Run one search and time it","Results in a few seconds. Note anything slower."],
     ["sc-map","Homepage Europe map: click a country","Results open within about 10 s. Known to hang around 40 s on the full search."],
@@ -481,12 +437,11 @@ const SITECHECK = [
     ["sc-mail","Scan your inbox for alert emails","No new burst of Listing API error alerts or security warnings."]
   ]},
   {g:"Health", items:[
-    ["sc-psi","Run PageSpeed Insights on remax.eu","Write down desktop and mobile scores. Baseline on 26 Nov: desktop 84."],
+    ["sc-psi","Run PageSpeed Insights on remax.eu","Write down desktop and mobile scores. 26 Nov: desktop 84. 2 Dec: desktop 65, mobile 79."],
     ["sc-updates","WP admin: Dashboard → Updates","Pending core or plugin updates get a card on the board for Milutin."],
     ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a card in Ready for Release."]
   ]}
 ];
-/* results of the last check: id -> [result, note] */
 const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
   "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
   "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","AUT, HRV, N/A"], "sc-price":["Fail","Turkish listings under the minimum"],
@@ -494,18 +449,12 @@ const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
   "sc-chat":["Pass",""], "sc-psi":["Fail","Desktop 65, mobile 79"], "sc-staging":["Fail","Staging lacks two hero links that production has"]
 }};
 const WHO = [
-  ["Listings data, API, countries, currency","Stefan or Sushant (REMAX)","Email, copy Milutin"],
+  ["Listings data, API, countries, currency, price filter","Stefan or Sushant (REMAX)","Email, copy Milutin"],
   ["Chat widget, Roomvo, \"by\" page","Andrija (REMAX) and Milutin","Email"],
   ["Layout, speed, forms, WordPress","Milutin","Slack, then a board card"],
   ["Rankings, H1, analytics, GEO","Sergio","Slack, then a board card"],
   ["Repo access or merges stuck","Milutin; Misha by WhatsApp if urgent","Slack"],
-  ["Anything that may cost extra hours","Lisa or Stefan, before the work starts","Email, without Milutin"]
-];
-const MONTHLY = [
-  ["mo-log","Log the month's hours in Sitecare Tracking","Last working day. Group by theme like earlier months."],
-  ["mo-cost","Collect Milutin's charge and add up the month's cost","See Hours."],
-  ["mo-report","Send the monthly email report to the client","Part of the Sitecare scope."],
-  ["mo-seo","Check the AgencyAnalytics report with Sergio","SEO, AI search and social in one place."]
+  ["New feature requests","Anastasia, before the work starts","Email"]
 ];
 
 const PEOPLE = [
@@ -513,36 +462,30 @@ const PEOPLE = [
   ["The Weather","Milutin Jovanovic","Developer"],
   ["The Weather","Sergio Sánchez","SEO and GEO, also front and back end"],
   ["The Weather, leaving","Hanna Pylypenko","Senior PM, handing over"],
-  ["The Weather, risk","Misha Magarik","Owns both GitHub repos"],
+  ["The Weather","Misha Magarik","Owns both GitHub repos"],
   ["REMAX","Lisa Pribik","Marketing, day-to-day contact"],
   ["REMAX","Stefan Venter","Senior technical, listings API"],
   ["REMAX","Sushant Agarwal","Technical, listings API"],
   ["REMAX","Andrija Goranovic","AI chatbot, \"by\" page, Roomvo"],
-  ["REMAX","Yelyzaveta Bataieva","Senior Digital Marketing Manager, sent the 11 Nov escalation"],
+  ["REMAX","Yelyzaveta Bataieva","Senior Digital Marketing Manager"],
   ["Partners","Polar Bay, Techwave","REMAX's SEO/GEO provider and digital SEO comms"]
 ];
 const LINKLIST = [
-  ["Sitecare Tracking","Hours log, scope, task database","Notion",LINKS.sitecare],
-  ["My REMAX To-Dos","Master list for the to-dos","Notion",LINKS.todos],
+  ["Sitecare Tracking","Scope, task database","Notion",LINKS.sitecare],
   ["Account Reference","Everything from the handover in one page","Notion",LINKS.reference],
-  ["Questions for Hanna","Batch log","Notion",LINKS.hanna],
   ["Call intro with REMAX","26 Nov notes and transcripts","Notion",LINKS.calls],
   ["Handover, 23 Nov","Notes from the recording","Notion",LINKS.handover],
-  ["Project Tasks","Current task database","Notion",LINKS.tasksDb],
-  ["Scoro: Sitecare finances","Project 568","Scoro",LINKS.scoro],
+  ["Project Tasks","Current Notion task database","Notion",LINKS.tasksDb],
   ["SEO and analytics report","AgencyAnalytics","Web",LINKS.seo],
   ["PageSpeed Insights","remax.eu","Web",LINKS.psi],
   ["Production","remax.eu","Web",LINKS.prod],
   ["Staging","staging2.remax.eu","Web",LINKS.staging]
 ];
 const SOURCES = [
-  ["Client hours","Notion Sitecare Tracking, Used Hours Status","You log monthly, Claude copies"],
-  ["Team time","Scoro project 568 time entries","Claude, on request"],
-  ["Board","Notion Project Tasks, later the new client board","Claude, on request"],
-  ["To-dos, questions","My REMAX To-Dos, Questions for Hanna","Claude, on request"],
-  ["Cost, margin","Scoro, plus Milutin's monthly charge","Monthly"],
-  ["Latest, calls","Gmail, Slack, Google Calendar","Claude, on request"],
-  ["Ticks","This page","Live, as you tick"]
+  ["Board","This page; Claude syncs it with Notion Project Tasks on request","Live"],
+  ["Site check results","Weekly check of remax.eu","Weekly"],
+  ["Issues, latest, calls","Notion, Gmail, Slack, Google Calendar","Claude, on request"],
+  ["Ticks","This page","Live"]
 ];
 
 /* ============ helpers ============ */
@@ -557,14 +500,25 @@ const hrs = n => (n%1? n.toFixed(1) : String(n))+" h";
 const today = (()=>{ const t=new Date(); t.setHours(12,0,0,0); return t; })();
 const dayDiff = (a,b) => Math.round((b-a)/864e5);
 const ext = (a,href) => { a.href=href; a.target="_blank"; a.rel="noopener"; return a; };
-const arrowLink = (text, href) => { const a=ext(el("a","link"),href); a.append(document.createTextNode(text+" "), Object.assign(el("span",null,"→"),{ariaHidden:"true"})); return a; };
+const safeHref = u => typeof u==="string" && u.startsWith("https://") ? u : "";
+const arrowLink = (text, href) => { const a=ext(el("a","link"),href); a.append(document.createTextNode(text+" "), el("span",null,"→")); return a; };
 function isoWeek(d){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=t.getUTCFullYear(); const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7); return y+"-W"+String(w).padStart(2,"0"); }
 const WEEK = isoWeek(today);
 const MONTH_KEY = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
 const clone = o => JSON.parse(JSON.stringify(o||{}));
-const table = (t, head, rows) => { t.innerHTML=""; const h=el("tr"); head.forEach(x=>h.append(el("th",null,x))); t.append(h); rows.forEach(r=>{ const tr=el("tr"); r.forEach(c=>tr.append(el("td",null,c))); t.append(tr); }); };
+const table = (t, head, rows) => { t.innerHTML=""; const h=el("tr"); head.forEach(x=>h.append(el("th",null,x))); t.append(h); rows.forEach(r=>{ const tr=el("tr"); r.forEach(c=>tr.append(el("td",null,String(c)))); t.append(tr); }); };
+const mName = MONTH_LONG[today.getMonth()];
+const dueIn = dayDiff(today, D(PROPOSAL_DUE));
+const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+const daysLeft = lastDay - today.getDate();
 
-/* ============ ticks: localStorage first, artifact db when available ============ */
+/* ============ live state ============ */
+let P = null;          /* private store, editors only */
+let cards = [];        /* board cards from the db */
+let boardDb = null;    /* board collection ref when writable */
+let boardFilter = "all";
+
+/* ticks: localStorage first, db doc state/ticks when available */
 const LS = "remax-room-v1", LS_OLD = "remax_dashboard_checklist_v1";
 let state = {todos:{}, weeks:{}, months:{}, t:0};
 try{
@@ -580,176 +534,227 @@ function commit(){
   if(dbDoc){ clearTimeout(pushTimer); pushTimer = setTimeout(()=>{ dbDoc.set(clone(state)).catch(()=>setSave("Saved in this browser only")); }, 600); }
   renderLive();
 }
+const srcDone = id => !!(P && P.sourceDone && P.sourceDone[id]);
 function isDone(id, bucket){
-  if(SOURCE_DONE[id]) return true;
+  if(srcDone(id)) return true;
   if(bucket==="week") return !!(state.weeks[WEEK]||{})[id];
   if(bucket==="month") return !!(state.months[MONTH_KEY]||{})[id];
   return !!state.todos[id];
 }
 function setDone(id, bucket, v){
-  if(bucket==="week"){ state.weeks[WEEK]=Object.assign({},state.weeks[WEEK],{[id]:v}); }
-  else if(bucket==="month"){ state.months[MONTH_KEY]=Object.assign({},state.months[MONTH_KEY],{[id]:v}); }
+  if(bucket==="week") state.weeks=Object.assign({},state.weeks,{[WEEK]:Object.assign({},state.weeks[WEEK],{[id]:v})});
+  else if(bucket==="month") state.months=Object.assign({},state.months,{[MONTH_KEY]:Object.assign({},state.months[MONTH_KEY],{[id]:v})});
   else state.todos=Object.assign({},state.todos,{[id]:v});
   commit();
 }
+function tagFor(tag, done){
+  if(!tag) return el("span");
+  let cls="tag";
+  if(tag==="Fail") cls+=" fail";
+  else if(tag==="Pass") cls+=" soft";
+  else if(tag==="Recheck") cls+=" sun";
+  else if(/\d/.test(tag) && !done) cls+=" sun";
+  else if(tag!=="Not checked") cls+=" soft";
+  return el("span",cls,tag);
+}
 function checkList(ul, items, bucket){
   ul.innerHTML="";
-  items.forEach(([id,text,tag,hint])=>{
+  (items||[]).forEach(([id,text,tag,hint])=>{
     const done=isDone(id,bucket);
     const li=el("li",done?"done":"");
-    const cb=el("input"); cb.type="checkbox"; cb.id="cb-"+id; cb.checked=done; cb.disabled=!!SOURCE_DONE[id];
+    const cb=el("input"); cb.type="checkbox"; cb.id="cb-"+id; cb.checked=done; cb.disabled=srcDone(id);
     cb.addEventListener("change",()=>setDone(id,bucket,cb.checked));
-    const lab=el("label"); lab.htmlFor=cb.id; lab.append(el("span","lbl",text)); if(hint) lab.append(el("span","hint",hint));
-    li.append(cb,lab, tag ? el("span","tag"+(((/\d/.test(tag)||tag==="Fail")&&!done)||tag==="Fail"?" fill":tag==="Pass"?" soft":""),tag) : el("span"));
-    ul.append(li);
+    const lab=el("label"); lab.htmlFor=cb.id; lab.append(el("span","lbl",String(text))); if(hint) lab.append(el("span","hint",String(hint)));
+    li.append(cb,lab,tagFor(tag,done)); ul.append(li);
   });
-  return items.filter(([id])=>isDone(id,bucket)).length;
+  return (items||[]).filter(([id])=>isDone(id,bucket)).length;
 }
-
-/* ============ derived numbers ============ */
 const allCheck = SITECHECK.flatMap(g=>g.items);
 const weekDone = () => allCheck.filter(([id])=>isDone(id,"week")).length;
-const monthRow = MONTHS.find(m=>m[0]===MONTH_KEY);
-const loggedMonths = MONTHS.filter(m=>m[1]!=null);
-const lastLogged = loggedMonths[loggedMonths.length-1];
-const ytdHours = loggedMonths.reduce((s,m)=>s+m[1],0);
-const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
-const daysLeft = lastDay - today.getDate();
-const dueIn = dayDiff(today, D("2026-12-10"));
-const mName = MONTH_LONG[today.getMonth()];
-const monthLogged = monthRow && monthRow[1]!=null;
-const scoroNow = SCORO[MONTH_KEY];
+const openCards = () => cards.filter(c=>c.lane!=="Deployed");
+
+/* private-derived numbers */
+function hoursInfo(){
+  if(!P || !Array.isArray(P.months)) return null;
+  const months=P.months, row=months.find(m=>m[0]===MONTH_KEY), logged=months.filter(m=>m[1]!=null);
+  return {months, row, logged, ytd:logged.reduce((s,m)=>s+m[1],0), monthLogged:!!(row && row[1]!=null), scoroNow:(P.scoro||{})[MONTH_KEY]};
+}
 
 /* ============ overview ============ */
 function renderOverview(){
   $("monthLabel").textContent = mName+" "+today.getFullYear();
+  const H = hoursInfo();
+  const st=$("statement"); st.innerHTML="";
   const parts=[];
-  if(!monthLogged && daysLeft<=3) parts.push(mName+(daysLeft===0?" closes today":" closes in "+daysLeft+" days")+" and its hours are not logged yet.");
+  if(H && !H.monthLogged && daysLeft<=3) parts.push(mName+(daysLeft===0?" closes today":" closes in "+daysLeft+" days")+" and its hours are not logged yet.");
+  const highs = openCards().filter(c=>c.prio==="High" && c.who!=="Anastasia");
+  if(highs.length) parts.push(highs.length+(highs.length===1?" high-priority fix is":" high-priority fixes are")+" open on the board.");
   if(!isDone("mine-3")) parts.push(dueIn>0 ? "The board proposal is due in "+dueIn+" days." : dueIn===0 ? "The board proposal is due today." : "The board proposal is overdue.");
-  if(!parts.length) parts.push(weekDone()<allCheck.length ? "Quiet week. The site check is the only thing left." : "Nothing urgent. Everything dated is done.");
-  $("statement").textContent = parts.join(" ");
+  if(!parts.length) parts.push("Nothing urgent. Everything dated is done.");
+  parts.forEach((t,i)=>{ if(i) st.append(document.createTextNode(" ")); st.append(i===0? el("mark",null,t) : document.createTextNode(t)); });
 
   const f=$("figures"); f.innerHTML="";
   const fig=(k,v,small,note,opts={})=>{
-    const c=el(opts.href?"a":"div","fig"); if(opts.href) ext(c,opts.href);
+    const c=el(opts.href?"a":opts.view?"button":"div","fig"); if(opts.href) ext(c,opts.href);
+    if(opts.view){ c.type="button"; c.style.cssText="background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit;cursor:pointer"; c.addEventListener("click",()=>go(opts.view)); }
     c.append(el("span","k",k)); const vv=el("span","v",v); if(small) vv.append(el("small",null,small)); c.append(vv);
     if(opts.meter!=null){ const m=el("div","meter"); const i=el("i"); i.style.width=Math.min(100,opts.meter)+"%"; m.append(i); c.append(m); }
     c.append(el("span","small muted",note)); f.append(c);
   };
-  if(monthLogged) fig(mName+" hours", String(monthRow[1]), "of 15 h", "client hours, Notion", {meter:monthRow[1]/15*100, href:LINKS.sitecare});
-  else fig(mName+" hours", "—", "of 15 h", "not in Notion yet"+(scoroNow?" · Scoro has "+hrs(scoroNow.total)+" team time":""), {href:LINKS.sitecare});
-  fig("Year to date", String(ytdHours), "of "+RETAINER.yearHours+" h", hrs(RETAINER.yearHours-ytdHours)+" left for "+(12-loggedMonths.length)+" months", {meter:ytdHours/RETAINER.yearHours*100});
-  fig("Board proposal", dueIn>=0?String(dueIn):"0", "days", isDone("mine-3")?"sent":"due 10 Dec");
-  fig("Site check", String(weekDone()), "of "+allCheck.length, "week "+WEEK.slice(-2)+", resets Monday", {meter:weekDone()/allCheck.length*100});
+  if(H){
+    const R=P.retainer||{hoursPerMonth:15,yearHours:180};
+    if(H.monthLogged) fig(mName+" hours", String(H.row[1]), "of "+R.hoursPerMonth+" h", "client hours, Notion", {meter:H.row[1]/R.hoursPerMonth*100, view:"hours"});
+    else fig(mName+" hours", "—", "of "+R.hoursPerMonth+" h", "not in Notion yet"+(H.scoroNow?" · Scoro has "+hrs(H.scoroNow.total):""), {view:"hours"});
+    fig("Year to date", String(H.ytd), "of "+R.yearHours+" h", hrs(R.yearHours-H.ytd)+" left for "+(12-H.logged.length)+" months", {meter:H.ytd/R.yearHours*100, view:"hours"});
+  } else {
+    fig("Open cards", String(openCards().length), "", "on the board", {view:"board"});
+    fig("High priority", String(openCards().filter(c=>c.prio==="High").length), "", "open, all owners", {view:"board"});
+  }
+  fig("Board proposal", String(Math.max(0,dueIn)), "days", isDone("mine-3")?"sent":"due "+fmt(PROPOSAL_DUE));
+  fig("Site check", String(weekDone()), "of "+allCheck.length, "week "+WEEK.slice(-2)+", resets Monday", {meter:weekDone()/allCheck.length*100, view:"site-check"});
 
   const nx=$("nextUp"); nx.innerHTML="";
   const rows=[];
-  if(!monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
-  if(!isDone("mine-3")) rows.push(["Send the board proposal","Lanes, assignees, requesting department. Decide Notion or Jira first.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, {text:"Open the board", view:"board"}]);
-  const fails=Object.values(SITE_RESULTS.r).filter(r=>r[0]==="Fail").length;
-  if(fails && !isDone("mine-10")) rows.push(["Send the site-check findings", fails+" checks failed on "+fmt(SITE_RESULTS.date)+". API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the cards", view:"board"}]);
-  if(!isDone("mine-4")) rows.push(["Book the client check-in","Hanna promised the client weekly slots on 26 Nov. Nothing is booked.","open", false]);
+  if(H && !H.monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
+  if(P && !isDone("mine-10")) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the cards", view:"board"}]);
+  highs.slice(0,2).forEach(c=>rows.push([c.t, (c.who?c.who+" · ":"")+(c.note||""), "High", true, {text:"Open the board", view:"board"}]));
+  if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
-  if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false]);
+  if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);
   rows.slice(0,4).forEach(([t,d,tag,hot,act])=>{
     const r=el("div","row"); const b=el("div"); b.append(el("div","t",t), el("div","d muted",d));
     if(act){ const w=el("div","act"); let a;
       if(act.href) a=arrowLink(act.text, act.href);
       else { a=el("button","link"); a.type="button"; a.append(document.createTextNode(act.text+" "), el("span",null,"→")); a.addEventListener("click",()=>go(act.view)); }
       w.append(a); b.append(w); }
-    r.append(b, tag?el("span","tag"+(hot?" fill":""),tag):el("span")); nx.append(r);
+    r.append(b, tag? el("span","tag"+(tag==="High"?" p-High":hot?" sun":""),tag) : el("span")); nx.append(r);
   });
 }
 
 /* ============ to-dos, checks ============ */
 function renderTodos(){
-  const nM=checkList($("l-mine"),TODOS.mine,"todo"); $("cMine").textContent=nM+" of "+TODOS.mine.length+" done";
-  const nW=checkList($("l-wait"),TODOS.wait,"todo"); $("cWait").textContent=nW+" of "+TODOS.wait.length+" done";
-  const nH=checkList($("l-hanna"),TODOS.hanna,"todo"); $("cHanna").textContent=nH+" of "+TODOS.hanna.length+" answered";
-  $("tcTodos").textContent=String(TODOS.mine.length-nM);
+  const nW=checkList($("l-wait"),WAITING,"todo"); $("cWait").textContent=nW+" of "+WAITING.length+" done";
+  $("mineBlock").hidden=!P; $("hannaBlock").hidden=!P;
+  let open=WAITING.length-nW;
+  if(P){
+    const nM=checkList($("l-mine"),P.mine,"todo"); $("cMine").textContent=nM+" of "+(P.mine||[]).length+" done";
+    const nH=checkList($("l-hanna"),P.hanna,"todo"); $("cHanna").textContent=nH+" of "+(P.hanna||[]).length+" answered";
+    open=(P.mine||[]).length-nM;
+  }
+  $("tcTodos").textContent=String(open);
 }
 function renderChecks(){
   const host=$("sitecheck"); host.innerHTML="";
+  const res = id => SITE_RESULTS.week===WEEK ? SITE_RESULTS.r[id] : null;
   SITECHECK.forEach(grp=>{
     const b=el("div","block"); const n=grp.items.filter(([id])=>isDone(id,"week")).length;
     const h=el("div","sh"); h.append(el("span","label",grp.g), el("span","small",n+" of "+grp.items.length)); b.append(h);
-    const res = id => SITE_RESULTS.week===WEEK ? SITE_RESULTS.r[id] : null;
-    const ul=el("ul","check"); checkList(ul, grp.items.map(([id,t,hint])=>{ const r=res(id); return [id,t,r?r[0]:"", r&&r[1]? hint+" Last check: "+r[1]+"." : hint]; }), "week"); b.append(ul); host.append(b);
+    const ul=el("ul","check");
+    checkList(ul, grp.items.map(([id,t,hint])=>{ const r=res(id); return [id,t,r?r[0]:"", r&&r[1]? hint+" Last check: "+r[1]+"." : hint]; }), "week");
+    b.append(ul); host.append(b);
   });
   $("weekLabel").textContent="Week "+WEEK.slice(-2)+" · "+weekDone()+" of "+allCheck.length;
   $("tcCheck").textContent=weekDone()+"/"+allCheck.length;
-  const nMo=checkList($("l-monthly"), MONTHLY.map(([id,t,hint])=>[id,t,"",hint]), "month");
-  $("cMonthly").textContent=MON[today.getMonth()]+" · "+nMo+" of "+MONTHLY.length;
+  $("monthlyBlock").hidden=!P;
+  if(P){ const nMo=checkList($("l-monthly"), (P.monthly||[]).map(([id,t,hint])=>[id,t,"",hint]), "month"); $("cMonthly").textContent=MON[today.getMonth()]+" · "+nMo+" of "+(P.monthly||[]).length; }
 }
 
 /* ============ board ============ */
-let boardFilter="all";
+function moveCard(id, lane){
+  if(!boardDb) return;
+  $("boardMsg").textContent="";
+  boardDb.doc(id).update({lane, u:Date.now()}).catch(()=>{ $("boardMsg").textContent="You can view the board but not change it. Ask Anastasia for access."; renderBoard(); });
+}
 function renderBoard(){
-  const owners=["all",...new Set(BOARD.map(c=>c.who||"Unassigned"))];
+  const owners=["all",...new Set(cards.map(c=>c.who||"Unassigned"))];
   const fw=$("boardFilters"); fw.innerHTML="";
   owners.forEach(o=>{ const b=el("button",null,o==="all"?"Everyone":o); b.type="button"; b.setAttribute("aria-pressed",String(boardFilter===o)); b.addEventListener("click",()=>{ boardFilter=o; renderBoard(); }); fw.append(b); });
+  const dl=$("ownerList"); dl.innerHTML=""; owners.filter(o=>o!=="all"&&o!=="Unassigned").forEach(o=>{ const op=el("option"); op.value=o; dl.append(op); });
   const bd=$("board"); bd.innerHTML="";
-  const shown=BOARD.filter(c=>boardFilter==="all" || (c.who||"Unassigned")===boardFilter);
+  const shown=cards.filter(c=>boardFilter==="all" || (c.who||"Unassigned")===boardFilter);
   LANES.forEach(l=>{
-    const lane=el("div","lane"); const cards=shown.filter(c=>c.lane===l);
-    const h=el("div","sh"); h.append(el("span",null,l), el("span","small",String(cards.length))); h.firstChild.style.fontWeight="500"; lane.append(h);
-    if(!cards.length) lane.append(el("div","empty small muted","Nothing here"));
-    cards.forEach(c=>{
-      const k=el("div","card"); k.append(el("div","ct",c.t));
-      if(c.note) k.append(el("div","small muted",c.note));
-      const m=el("div","meta"); m.append(el("span","tag"+(c.who?"":" soft"), c.who||"unassigned"));
-      if(c.due) m.append(el("span","tag fill",c.due)); m.append(el("span","tag soft",c.src)); k.append(m);
-      if(c.href) k.append(ext(el("a",null,"Open in Notion →"),c.href));
+    const lane=el("div","lane"); lane.dataset.lane=l;
+    const inLane=shown.filter(c=>c.lane===l).sort((a,b)=>(PRIO_RANK[a.prio||""]-PRIO_RANK[b.prio||""])||((a.o||0)-(b.o||0)));
+    const h=el("div","sh"); const hn=el("span",null,l); hn.style.fontWeight="500"; h.append(hn, el("span","small",String(inLane.length))); lane.append(h);
+    if(boardDb){
+      lane.addEventListener("dragover",e=>{ e.preventDefault(); lane.classList.add("over"); });
+      lane.addEventListener("dragleave",()=>lane.classList.remove("over"));
+      lane.addEventListener("drop",e=>{ e.preventDefault(); lane.classList.remove("over"); const id=e.dataTransfer.getData("text/plain"); const c=cards.find(x=>x.id===id); if(c && c.lane!==l) moveCard(id,l); });
+    }
+    if(!inLane.length) lane.append(el("div","empty small muted", cards.length?"Nothing here":"—"));
+    inLane.forEach(c=>{
+      const k=el("div","card"+(c.prio?" prio-"+c.prio:"")); k.append(el("div","ct",String(c.t||"")));
+      if(c.note) k.append(el("div","small muted",String(c.note)));
+      const m=el("div","meta");
+      if(c.prio) m.append(el("span","tag p-"+c.prio,c.prio));
+      m.append(el("span","tag"+(c.who?"":" soft"), c.who||"unassigned"));
+      if(c.due) m.append(el("span","tag sun",String(c.due)));
+      if(c.src) m.append(el("span","tag soft",String(c.src)));
+      k.append(m);
+      const href=safeHref(c.href); if(href) k.append(ext(el("a",null,"Open in Notion →"),href));
+      if(boardDb){
+        k.draggable=true;
+        k.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain",c.id); k.classList.add("dragging"); });
+        k.addEventListener("dragend",()=>k.classList.remove("dragging"));
+        const sel=el("select"); sel.setAttribute("aria-label","Move \""+c.t+"\" to lane");
+        LANES.forEach(x=>{ const o=el("option",null,x===c.lane?x:"Move to "+x); o.value=x; if(x===c.lane) o.selected=true; sel.append(o); });
+        sel.addEventListener("change",()=>moveCard(c.id, sel.value));
+        k.append(sel);
+      }
       lane.append(k);
     });
     bd.append(lane);
   });
-  $("tcBoard").textContent=String(BOARD.filter(c=>c.lane!=="Deployed").length);
+  $("tcBoard").textContent=String(openCards().length);
+  $("addForm").hidden=!boardDb;
 }
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault(); if(!boardDb) return;
+  const t=$("newTitle").value.trim(); if(!t) return;
+  boardDb.add({t:t.slice(0,160), lane:"To Do", who:$("newWho").value.trim().slice(0,40), prio:$("newPrio").value, due:"", src:"Added in room", note:"", href:"", o:Date.now(), u:Date.now()})
+    .then(()=>{ $("newTitle").value=""; $("newWho").value=""; $("newPrio").value=""; $("boardMsg").textContent="Added to To Do."; })
+    .catch(()=>{ $("boardMsg").textContent="Could not add the card. You may only have view access."; });
+});
 
-/* ============ hours ============ */
+/* ============ hours (private) ============ */
 function renderHours(){
-  const MAX=22, yax=$("yax"), plot=$("plot"), xax=$("xax");
+  $("tabHours").hidden=!P; $("hoursLocked").hidden=!!P; $("hoursBody").hidden=!P;
+  if(!P) return;
+  const H=hoursInfo(); const R=P.retainer;
+  const MAX=22, yax=$("yax"), plot=$("plot"), xax=$("xax"); yax.innerHTML=""; plot.innerHTML=""; xax.innerHTML="";
   [0,5,10,15,20].forEach(v=>{ const s=el("span",null,String(v)); s.style.bottom=(v/MAX*100)+"%"; yax.append(s); if(v&&v!==15){ const g=el("div","gl"); g.style.bottom=(v/MAX*100)+"%"; plot.append(g);} });
-  const tl=el("div","target"); tl.style.bottom=(15/MAX*100)+"%"; tl.append(el("b",null,"15 h")); plot.append(tl);
+  const tl=el("div","target"); tl.style.bottom=(R.hoursPerMonth/MAX*100)+"%"; tl.append(el("b",null,R.hoursPerMonth+" h")); plot.append(tl);
   const bars=el("div","bars");
-  MONTHS.forEach(([m,h])=>{ const idx=+m.slice(5)-1; const b=el("div","bar"+(h==null?" none":(h>15?" hi":""))); if(h!=null){ b.style.height=(h/MAX*100)+"%"; b.append(el("span",null,String(h))); } b.title=MONTH_LONG[idx]+": "+(h==null?"not logged":h+" h"); bars.append(b); xax.append(el("span",null,MON[idx].slice(0,1))); });
+  H.months.forEach(([m,h])=>{ const idx=+m.slice(5)-1; const b=el("div","bar"+(h==null?" none":(h>R.hoursPerMonth?" hi":""))); if(h!=null){ b.style.height=(h/MAX*100)+"%"; b.append(el("span",null,String(h))); } b.title=MONTH_LONG[idx]+": "+(h==null?"not logged":h+" h"); bars.append(b); xax.append(el("span",null,MON[idx].slice(0,1))); });
   plot.append(bars);
-
-  const ytd=$("ytd"); const avg=ytdHours/loggedMonths.length;
-  [["Logged Jan–"+MON[+lastLogged[0].slice(5)-1], hrs(ytdHours)],
-   ["Average per logged month", hrs(Math.round(avg*10)/10)],
-   ["Budget for the year", RETAINER.yearHours+" h · "+eur(RETAINER.yearFee)],
-   ["Left for months not logged", hrs(RETAINER.yearHours-ytdHours)],
-   ["Months over 15 h", String(loggedMonths.filter(m=>m[1]>15).length)]
-  ].forEach(([k,v])=>{ const r=el("div","kv"); r.append(el("span",null,k), el("span","v",v)); ytd.append(r); });
-
-  const sc=$("scoro");
-  Object.keys(SCORO).sort().forEach(k=>{
-    const s=SCORO[k], idx=+k.slice(5)-1, notion=(MONTHS.find(m=>m[0]===k)||[])[1];
+  const last=H.logged[H.logged.length-1];
+  const ytd=$("ytd"); ytd.innerHTML="";
+  [["Logged Jan–"+MON[+last[0].slice(5)-1], hrs(H.ytd)],["Average per logged month", hrs(Math.round(H.ytd/H.logged.length*10)/10)],["Budget for the year", R.yearHours+" h · "+eur(R.yearFee)],["Left for months not logged", hrs(R.yearHours-H.ytd)],["Months over "+R.hoursPerMonth+" h", String(H.logged.filter(m=>m[1]>R.hoursPerMonth).length)]]
+    .forEach(([k,v])=>{ const r=el("div","kv"); r.append(el("span",null,k), el("span","v",v)); ytd.append(r); });
+  const sc=$("scoro"); sc.innerHTML="";
+  Object.keys(P.scoro||{}).sort().forEach(k=>{
+    const s=P.scoro[k], idx=+k.slice(5)-1, notion=(H.months.find(m=>m[0]===k)||[])[1];
     const r=el("div","kv"); const l=el("span");
-    l.append(el("div",null,MONTH_LONG[idx]+": Notion "+(notion==null?"not logged":hrs(notion))), el("div","small muted","Scoro: "+s.people.map(([p,h])=>p+" "+hrs(h)).join(" · ")));
+    l.append(el("div",null,MONTH_LONG[idx]+": Notion "+(notion==null?"not logged":hrs(notion))), el("div","small muted","Scoro: "+(s.people||[]).map(([p,h])=>p+" "+hrs(h)).join(" · ")));
     r.append(l, el("span","v","Scoro "+hrs(s.total))); sc.append(r);
   });
   sc.append(el("p","note","Notion has the hours we report to the client, developer time included. Scoro only has what the team logs there, mostly PM time. Milutin isn't logging in Scoro yet."));
-
-  const mg=$("margin"); const cap=RETAINER.fee*RETAINER.costCap; const avgCost=COST.logged/(loggedMonths.length+1);
+  const mg=$("margin"); mg.innerHTML=""; const cap=R.fee*R.costCap; const avgCost=P.cost.logged/(H.logged.length+1);
   const k=(a,b)=>{ const r=el("div","kv"); r.append(el("span",null,a), el("span","v",b)); mg.append(r); };
-  k("Monthly fee", eur(RETAINER.fee)); k("Cost ceiling, 40%", eur(cap)+" a month"); k("Logged cost, average", eur(avgCost)+" a month");
+  k("Monthly fee", eur(R.fee)); k("Cost ceiling, 40%", eur(cap)+" a month"); k("Logged cost, average", eur(avgCost)+" a month");
   const g=el("div","meter-l"); const gi=el("i"); gi.style.width=Math.min(100,avgCost/cap*100)+"%"; g.append(gi); mg.append(g);
-  mg.append(el("p","small muted",COST.loggedNote));
-
-  table($("costModel"),["Who","What counts","Status"],COST.rules);
+  mg.append(el("p","small muted",P.cost.note));
+  table($("costModel"),["Who","What counts","Status"],P.cost.rules||[]);
 }
 
 /* ============ account ============ */
 function renderAccount(){
   const iss=$("issues");
-  ISSUES.forEach(([s,t,d])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t), el("div","d muted small",d)); r.append(b, el("span","tag"+(s==="High"?" fill":s==="Low"?" soft":""),s)); iss.append(r); });
+  ISSUES.forEach(([s,t,d])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t), el("div","d muted small",d)); r.append(b, el("span","tag p-"+s,s)); iss.append(r); });
   const feed=$("feed");
   UPDATES.forEach(([d,t,src])=>{ const r=el("div","upd"); const b=el("div"); b.append(el("p",null,t), el("div","src",src)); r.append(el("span","when",fmt(d)), b); feed.append(r); });
   const calls=$("calls");
-  CALLS.forEach(([d,t,n])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t)); if(d) b.append(el("div","d muted small",fmt(d))); const up=!d || D(d)>=today; r.append(b, el("span","tag"+(up?" fill":" soft"), n || (up?"upcoming":"done"))); calls.append(r); });
+  CALLS.forEach(([d,t,n])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t)); if(d) b.append(el("div","d muted small",fmt(d))); const up=!d || D(d)>=today; r.append(b, el("span","tag"+(up?" sun":" soft"), n || (up?"upcoming":"done"))); calls.append(r); });
   table($("people"),["Side","Name","Role"],PEOPLE);
   const ln=$("links");
   LINKLIST.forEach(([n,d,s,href])=>{ const a=ext(el("a","lnk"),href); a.append(el("span","n",n+" →"), el("span","s",s), el("span","d",d)); ln.append(a); });
@@ -758,11 +763,12 @@ function renderAccount(){
 }
 
 function renderLive(){ renderOverview(); renderTodos(); renderChecks(); }
+function renderAll(){ renderLive(); renderBoard(); renderHours(); }
 
 /* ============ tabs ============ */
 const tabs=[...document.querySelectorAll(".tab")];
 function show(v){
-  if(!document.getElementById("v-"+v)) v="overview";
+  if(!document.getElementById("v-"+v) || (v==="hours" && !P && $("tabHours").hidden)) v = v==="hours" ? "hours" : "overview";
   tabs.forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));
   document.querySelectorAll("section.view").forEach(s=>{ s.hidden = s.id!=="v-"+v; });
 }
@@ -772,28 +778,42 @@ window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
 /* ============ boot ============ */
 $("asof").textContent="Sources read "+fmt(REFRESHED)+" "+REFRESHED.slice(0,4);
-renderAccount(); renderHours(); renderBoard(); renderLive();
+$("boardMsg").textContent="The board loads from the page's shared storage. Open the page on claude.ai to see and move cards.";
+renderAccount(); renderAll();
 show((location.hash||"").slice(1)||"overview");
 
 (async()=>{
   if(!window.claude || typeof window.claude.use!=="function") return;
-  try{
-    const db = await window.claude.use("db");
-    if(!db) return;
-    const ref = db.doc("state/ticks");
-    const timer = setTimeout(()=>setSave("Saved in this browser · sync slow"),10000);
-    ref.onSnapshot(snap=>{
-      clearTimeout(timer);
-      dbDoc = ref;
-      const remote = snap.exists ? snap.data() : null;
-      if(remote && (remote.t||0) > (state.t||0)){
-        state = Object.assign({todos:{},weeks:{},months:{},t:0}, clone(remote)); saveLocal(); renderLive();
-      } else if(state.t && (!remote || (remote.t||0) < state.t)){
-        ref.set(clone(state)).catch(()=>{});
-      }
-      setSave("Saved and synced",true);
-    },()=>{ clearTimeout(timer); setSave("Saved in this browser only"); });
-  }catch(e){}
+  let db=null;
+  try{ db = await window.claude.use("db"); }catch(e){}
+  if(!db) return;
+  const timer = setTimeout(()=>setSave("Saved in this browser · sync slow"),10000);
+
+  /* ticks */
+  const ref = db.doc("state/ticks");
+  ref.onSnapshot(snap=>{
+    clearTimeout(timer); dbDoc = ref;
+    const remote = snap.exists ? snap.data() : null;
+    if(remote && (remote.t||0) > (state.t||0)){ state = Object.assign({todos:{},weeks:{},months:{},t:0}, clone(remote)); saveLocal(); renderLive(); }
+    else if(state.t && (!remote || (remote.t||0) < state.t)){ ref.set(clone(state)).catch(()=>{}); }
+    setSave("Saved and synced",true);
+  },()=>{ clearTimeout(timer); setSave("Saved in this browser only"); });
+
+  /* board */
+  const col = db.collection("board");
+  col.onSnapshot(snap=>{
+    cards = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    boardDb = col;
+    $("boardMsg").textContent = cards.length ? "" : "No cards yet. Add the first one above.";
+    renderBoard(); renderOverview();
+  },()=>{ $("boardMsg").textContent="Could not load the board. Reload the page to try again."; });
+
+  /* private store: only editors can read it */
+  db.doc("private/room").onSnapshot(snap=>{
+    P = snap.exists ? clone(snap.data()) : null;
+    renderAll();
+    if((location.hash||"").slice(1)==="hours") show("hours");
+  },()=>{ P=null; renderAll(); });
 })();
 })();
 </script>
