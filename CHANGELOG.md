@@ -1,5 +1,8 @@
 # Changelog
 
+## v7 · 2 Dec 2026
+Board retired: Notion stays the team board. Overview now counts failed site checks and flags last month's hours when not logged. Room is for Anastasia; Notion for the team.
+
 ## v6 · 2 Dec 2026
 Shared board in the db: drag or menu to move, add cards. Hours, money and personal PM notes moved out of the page into an editors-only db doc. Colour for priority and lane status, butter yellow for attention. Tested: local render with a mock store as owner and as a non-editor (no money in the page, Hours tab hidden), drag menu moves a card; live store checked at 'interact' level: private doc unreadable, board readable.
 

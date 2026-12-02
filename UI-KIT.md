@@ -7,10 +7,10 @@ Read this first in any new session that touches the page.
 - **Fonts:** licensed, internal only. Not in this repo. They are copied into the artifact at publish time from the design-system artifact (`project/fonts/...` → `fonts/...`). Fallbacks: Inter, Libre Caslon Display.
 - **Overview stays short:** one statement, four figures, max four "Next up" rows. Everything else lives on the other tabs.
 - **Naming:** write REMAX, never RE/MAX (client rebrand, Hanna, 27 Nov 2026). Notion page titles may still use the slash.
-- **Audience:** shared with the organization. Developers see the board, site check, waiting list and account info. Hours, money, Anastasia's own to-dos, questions for Hanna and the monthly routine live in db doc `private/room` (rule: read and write at editor level), so only Anastasia and people she gives edit access see them. Never put money, rates or notes about people into the page source.
+- **Audience:** Anastasia's personal room (managers optional). Was shared with the organization. Developers see the board, site check, waiting list and account info. Hours, money, Anastasia's own to-dos, questions for Hanna and the monthly routine live in db doc `private/room` (rule: read and write at editor level), so only Anastasia and people she gives edit access see them. Never put money, rates or notes about people into the page source.
 
 ## Board
-Cards live in db collection `board` (fields t, lane, who, prio, due, src, note, href, o, u). Anyone with "can use" access moves cards by drag or the per-card menu and can add cards. Claude syncs with Notion Project Tasks only on request.
+Retired 2 Dec. The task board lives in Notion (Project Tasks) and is the team's source of truth. The room links to it. Old `board` docs remain in the db, unused.
 
 ## Colour
 Ink and white first. Butter yellow (`--sun`, brand kournikova) for attention. Priority: High tomato, Medium yellow, Low French gray. Lanes: To Do gray, In Progress yellow, On Hold cool gray, In Development sky, Ready for Release chlorine, Deployed ink.

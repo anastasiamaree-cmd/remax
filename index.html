@@ -115,20 +115,6 @@ ul.check li.done .lbl{text-decoration:line-through;color:var(--muted)}
 @media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:48px;min-width:0}
 
-/* board */
-.filters{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px}
-.filters button{border:0;border-bottom:1.5px solid transparent;background:none;padding:0 0 3px;font:500 15px/20px var(--sans);color:var(--muted);cursor:pointer}
-.filters button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
-.board-wrap{overflow-x:auto;padding-bottom:8px}
-.board{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:20px;min-width:1220px}
-.lane{display:flex;flex-direction:column;min-width:0}
-.lane .sh{margin-bottom:10px}
-.card{padding:12px 0 14px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px}
-.card .ct{font-weight:500;line-height:20px}
-.card .meta{display:flex;gap:6px;flex-wrap:wrap}
-.card a{font-size:13px;font-weight:500;text-underline-offset:3px}
-.lane .empty{padding:12px 0}
-
 /* who table, tables */
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -172,32 +158,12 @@ th{font-weight:500;border-bottom:1px solid var(--ink)}
 footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;line-height:16px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-/* board: lanes, colour by status, drag and move */
-.lane{border-top:4px solid var(--lane,var(--rule));padding-top:10px}
-.lane.over{background:var(--surface-alt)}
-.lane[data-lane="To Do"]{--lane:var(--french-gray)}
-.lane[data-lane="In Progress"]{--lane:var(--sun)}
-.lane[data-lane="On Hold"]{--lane:var(--cool-gray)}
-.lane[data-lane="In Development"]{--lane:var(--sky)}
-.lane[data-lane="Ready for Release"]{--lane:var(--chlorine)}
-.lane[data-lane="Deployed"]{--lane:var(--ink)}
-.card[draggable="true"]{cursor:grab}
-.card.dragging{opacity:.4}
-.card.prio-High{box-shadow:inset 3px 0 0 var(--tomato);padding-left:10px}
-.card select{font:300 13px/18px var(--sans);color:var(--ink);background:var(--surface);border:0;border-bottom:1px solid var(--ink);padding:2px 0;max-width:100%;cursor:pointer}
-.add{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.field label{font-size:12px;line-height:16px}
-.field input,.field select{font:300 15px/22px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:6px 0;min-width:0}
-.field input:focus,.field select:focus{outline:none;box-shadow:inset 0 -1px 0 var(--ink)}
-.f-title{flex:1 1 280px}
-.board-msg{margin-bottom:16px}
 .lock{background:var(--surface-alt);padding:16px 18px;max-width:62ch}
 </style>
 
 <header class="top wrap">
   <div class="top-meta small">
-    <span>The Weather · internal · REMAX team</span>
+    <span>The Weather · internal · Anastasia's room</span>
     <span class="save" id="saveState">Saved in this browser</span>
   </div>
   <div class="title-row">
@@ -208,7 +174,8 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
     <div class="top-links">
       <a class="link" href="https://remax.eu" target="_blank" rel="noopener">Production <span aria-hidden="true">→</span></a>
       <a class="link" href="https://staging2.remax.eu" target="_blank" rel="noopener">Staging <span aria-hidden="true">→</span></a>
-      <a class="link" href="https://app.notion.com/p/2e3aa4cf4ca980baa33bc8a40833f448" target="_blank" rel="noopener">Notion <span aria-hidden="true">→</span></a>
+      <a class="link" href="https://app.notion.com/p/2e3aa4cf4ca98092803ed50444e8399a" target="_blank" rel="noopener">Task board in Notion <span aria-hidden="true">→</span></a>
+      <a class="link" href="https://app.notion.com/p/2e3aa4cf4ca980baa33bc8a40833f448" target="_blank" rel="noopener">Notion space <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </header>
@@ -216,7 +183,6 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <nav class="tabs" aria-label="Sections">
   <div class="wrap tablist" role="tablist">
     <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
-    <button class="tab" role="tab" data-view="board" aria-selected="false">Board<span class="n" id="tcBoard"></span></button>
     <button class="tab" role="tab" data-view="todos" aria-selected="false">To-dos<span class="n" id="tcTodos"></span></button>
     <button class="tab" role="tab" data-view="site-check" aria-selected="false">Site check<span class="n" id="tcCheck"></span></button>
     <button class="tab" role="tab" data-view="hours" aria-selected="false" id="tabHours" hidden>Hours</button>
@@ -234,24 +200,8 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
   </div>
   <div class="figures" id="figures"></div>
   <div class="block">
-    <div class="sh"><span class="label">Next up</span><span class="small muted">worked out from dates, the board and ticks</span></div>
+    <div class="sh"><span class="label">Next up</span><span class="small muted">worked out from dates, the site check and ticks</span></div>
     <div class="rows" id="nextUp"></div>
-  </div>
-</section>
-
-<!-- BOARD -->
-<section class="view" id="v-board" hidden>
-  <div>
-    <p class="lede">The six lanes agreed with REMAX on 26 Nov. Drag a card to another lane, or use its menu. Everyone on the team sees the same board. Changes here don't reach Notion by themselves; Claude syncs them on request.</p>
-    <form class="add" id="addForm" hidden>
-      <div class="field f-title"><label for="newTitle">New card</label><input id="newTitle" maxlength="160" placeholder="What needs doing" required></div>
-      <div class="field"><label for="newWho">Owner</label><input id="newWho" maxlength="40" list="ownerList" placeholder="Unassigned"><datalist id="ownerList"></datalist></div>
-      <div class="field"><label for="newPrio">Priority</label><select id="newPrio"><option value="">None</option><option>High</option><option>Medium</option><option>Low</option></select></div>
-      <button class="btn" type="submit">Add to To Do</button>
-    </form>
-    <p class="small muted board-msg" id="boardMsg"></p>
-    <div class="filters" id="boardFilters" role="group" aria-label="Filter by owner"></div>
-    <div class="board-wrap"><div class="board" id="board"></div></div>
   </div>
 </section>
 
@@ -362,7 +312,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 "use strict";
 /* ============ PUBLIC DATA: shown to everyone who can open the page ============
    Hours, money, Anastasia's own to-dos and questions live in the private store
-   (db doc private/room, readable by editors only). The board lives in db collection "board". */
+   (db doc private/room, readable by editors only). The task board lives in Notion. */
 const REFRESHED = "2026-12-02";
 const PROPOSAL_DUE = "2026-12-10";
 
@@ -386,8 +336,6 @@ const WAITING = [
   ["wait-4","Sergio: follow up with Misha","","No reply as of 26 Nov."]
 ];
 
-const LANES = ["To Do","In Progress","On Hold","In Development","Ready for Release","Deployed"];
-const PRIO_RANK = {High:0, Medium:1, Low:2, "":3};
 
 const ISSUES = [
   ["High","Minimum price filter broken","Listings far below the minimum show up, all priced in Turkish lira so far. REMAX API. Found 2 Dec."],
@@ -438,8 +386,8 @@ const SITECHECK = [
   ]},
   {g:"Health", items:[
     ["sc-psi","Run PageSpeed Insights on remax.eu","Write down desktop and mobile scores. 26 Nov: desktop 84. 2 Dec: desktop 65, mobile 79."],
-    ["sc-updates","WP admin: Dashboard → Updates","Pending core or plugin updates get a card on the board for Milutin."],
-    ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a card in Ready for Release."]
+    ["sc-updates","WP admin: Dashboard → Updates","Pending core or plugin updates get a Notion task for Milutin."],
+    ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a Notion task."]
   ]}
 ];
 const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
@@ -451,8 +399,8 @@ const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
 const WHO = [
   ["Listings data, API, countries, currency, price filter","Stefan or Sushant (REMAX)","Email, copy Milutin"],
   ["Chat widget, Roomvo, \"by\" page","Andrija (REMAX) and Milutin","Email"],
-  ["Layout, speed, forms, WordPress","Milutin","Slack, then a board card"],
-  ["Rankings, H1, analytics, GEO","Sergio","Slack, then a board card"],
+  ["Layout, speed, forms, WordPress","Milutin","Slack, then a Notion task"],
+  ["Rankings, H1, analytics, GEO","Sergio","Slack, then a Notion task"],
   ["Repo access or merges stuck","Milutin; Misha by WhatsApp if urgent","Slack"],
   ["New feature requests","Anastasia, before the work starts","Email"]
 ];
@@ -482,7 +430,7 @@ const LINKLIST = [
   ["Staging","staging2.remax.eu","Web",LINKS.staging]
 ];
 const SOURCES = [
-  ["Board","This page; Claude syncs it with Notion Project Tasks on request","Live"],
+  ["Task board","Notion Project Tasks (the team works there)","Live in Notion"],
   ["Site check results","Weekly check of remax.eu","Weekly"],
   ["Issues, latest, calls","Notion, Gmail, Slack, Google Calendar","Claude, on request"],
   ["Ticks","This page","Live"]
@@ -514,9 +462,6 @@ const daysLeft = lastDay - today.getDate();
 
 /* ============ live state ============ */
 let P = null;          /* private store, editors only */
-let cards = [];        /* board cards from the db */
-let boardDb = null;    /* board collection ref when writable */
-let boardFilter = "all";
 
 /* ticks: localStorage first, db doc state/ticks when available */
 const LS = "remax-room-v1", LS_OLD = "remax_dashboard_checklist_v1";
@@ -571,7 +516,7 @@ function checkList(ul, items, bucket){
 }
 const allCheck = SITECHECK.flatMap(g=>g.items);
 const weekDone = () => allCheck.filter(([id])=>isDone(id,"week")).length;
-const openCards = () => cards.filter(c=>c.lane!=="Deployed");
+const qaFails = () => SITE_RESULTS.week===WEEK ? Object.entries(SITE_RESULTS.r).filter(([,r])=>r[0]==="Fail") : [];
 
 /* private-derived numbers */
 function hoursInfo(){
@@ -586,9 +531,10 @@ function renderOverview(){
   const H = hoursInfo();
   const st=$("statement"); st.innerHTML="";
   const parts=[];
+  if(H){ const pd=new Date(today.getFullYear(), today.getMonth()-1, 15); const pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0"); const prow=H.months.find(m=>m[0]===pk); if(prow && prow[1]==null) parts.push(MONTH_LONG[pd.getMonth()]+" hours are still not logged."); }
   if(H && !H.monthLogged && daysLeft<=3) parts.push(mName+(daysLeft===0?" closes today":" closes in "+daysLeft+" days")+" and its hours are not logged yet.");
-  const highs = openCards().filter(c=>c.prio==="High" && c.who!=="Anastasia");
-  if(highs.length) parts.push(highs.length+(highs.length===1?" high-priority fix is":" high-priority fixes are")+" open on the board.");
+  const fails = qaFails();
+  if(fails.length) parts.push(fails.length+" checks failed in this week's site check.");
   if(!isDone("mine-3")) parts.push(dueIn>0 ? "The board proposal is due in "+dueIn+" days." : dueIn===0 ? "The board proposal is due today." : "The board proposal is overdue.");
   if(!parts.length) parts.push("Nothing urgent. Everything dated is done.");
   parts.forEach((t,i)=>{ if(i) st.append(document.createTextNode(" ")); st.append(i===0? el("mark",null,t) : document.createTextNode(t)); });
@@ -607,17 +553,18 @@ function renderOverview(){
     else fig(mName+" hours", "—", "of "+R.hoursPerMonth+" h", "not in Notion yet"+(H.scoroNow?" · Scoro has "+hrs(H.scoroNow.total):""), {view:"hours"});
     fig("Year to date", String(H.ytd), "of "+R.yearHours+" h", hrs(R.yearHours-H.ytd)+" left for "+(12-H.logged.length)+" months", {meter:H.ytd/R.yearHours*100, view:"hours"});
   } else {
-    fig("Open cards", String(openCards().length), "", "on the board", {view:"board"});
-    fig("High priority", String(openCards().filter(c=>c.prio==="High").length), "", "open, all owners", {view:"board"});
+    fig("Failed checks", String(fails.length), "", "this week", {view:"site-check"});
+    fig("Waiting on others", String(WAITING.filter(([id])=>!isDone(id,"todo")).length), "", "open items", {view:"todos"});
   }
   fig("Board proposal", String(Math.max(0,dueIn)), "days", isDone("mine-3")?"sent":"due "+fmt(PROPOSAL_DUE));
   fig("Site check", String(weekDone()), "of "+allCheck.length, "week "+WEEK.slice(-2)+", resets Monday", {meter:weekDone()/allCheck.length*100, view:"site-check"});
 
   const nx=$("nextUp"); nx.innerHTML="";
   const rows=[];
+  if(H){ const pd=new Date(today.getFullYear(), today.getMonth()-1, 15); const pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0"); const prow=H.months.find(m=>m[0]===pk);
+    if(prow && prow[1]==null) rows.push(["Log "+MONTH_LONG[pd.getMonth()]+" hours","The month is closed and not logged. Ask Milutin for his charge, add your hours, update Sitecare Tracking.","overdue",true,{text:"Open the log", href:LINKS.sitecare}]); }
   if(H && !H.monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
-  if(P && !isDone("mine-10")) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the cards", view:"board"}]);
-  highs.slice(0,2).forEach(c=>rows.push([c.t, (c.who?c.who+" · ":"")+(c.note||""), "High", true, {text:"Open the board", view:"board"}]));
+  if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin.","today",true,{text:"See the results", view:"site-check"}]);
   if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);
@@ -627,7 +574,7 @@ function renderOverview(){
       if(act.href) a=arrowLink(act.text, act.href);
       else { a=el("button","link"); a.type="button"; a.append(document.createTextNode(act.text+" "), el("span",null,"→")); a.addEventListener("click",()=>go(act.view)); }
       w.append(a); b.append(w); }
-    r.append(b, tag? el("span","tag"+(tag==="High"?" p-High":hot?" sun":""),tag) : el("span")); nx.append(r);
+    r.append(b, tag? el("span","tag"+(hot?" sun":""),tag) : el("span")); nx.append(r);
   });
 }
 
@@ -658,63 +605,6 @@ function renderChecks(){
   $("monthlyBlock").hidden=!P;
   if(P){ const nMo=checkList($("l-monthly"), (P.monthly||[]).map(([id,t,hint])=>[id,t,"",hint]), "month"); $("cMonthly").textContent=MON[today.getMonth()]+" · "+nMo+" of "+(P.monthly||[]).length; }
 }
-
-/* ============ board ============ */
-function moveCard(id, lane){
-  if(!boardDb) return;
-  $("boardMsg").textContent="";
-  boardDb.doc(id).update({lane, u:Date.now()}).catch(()=>{ $("boardMsg").textContent="You can view the board but not change it. Ask Anastasia for access."; renderBoard(); });
-}
-function renderBoard(){
-  const owners=["all",...new Set(cards.map(c=>c.who||"Unassigned"))];
-  const fw=$("boardFilters"); fw.innerHTML="";
-  owners.forEach(o=>{ const b=el("button",null,o==="all"?"Everyone":o); b.type="button"; b.setAttribute("aria-pressed",String(boardFilter===o)); b.addEventListener("click",()=>{ boardFilter=o; renderBoard(); }); fw.append(b); });
-  const dl=$("ownerList"); dl.innerHTML=""; owners.filter(o=>o!=="all"&&o!=="Unassigned").forEach(o=>{ const op=el("option"); op.value=o; dl.append(op); });
-  const bd=$("board"); bd.innerHTML="";
-  const shown=cards.filter(c=>boardFilter==="all" || (c.who||"Unassigned")===boardFilter);
-  LANES.forEach(l=>{
-    const lane=el("div","lane"); lane.dataset.lane=l;
-    const inLane=shown.filter(c=>c.lane===l).sort((a,b)=>(PRIO_RANK[a.prio||""]-PRIO_RANK[b.prio||""])||((a.o||0)-(b.o||0)));
-    const h=el("div","sh"); const hn=el("span",null,l); hn.style.fontWeight="500"; h.append(hn, el("span","small",String(inLane.length))); lane.append(h);
-    if(boardDb){
-      lane.addEventListener("dragover",e=>{ e.preventDefault(); lane.classList.add("over"); });
-      lane.addEventListener("dragleave",()=>lane.classList.remove("over"));
-      lane.addEventListener("drop",e=>{ e.preventDefault(); lane.classList.remove("over"); const id=e.dataTransfer.getData("text/plain"); const c=cards.find(x=>x.id===id); if(c && c.lane!==l) moveCard(id,l); });
-    }
-    if(!inLane.length) lane.append(el("div","empty small muted", cards.length?"Nothing here":"—"));
-    inLane.forEach(c=>{
-      const k=el("div","card"+(c.prio?" prio-"+c.prio:"")); k.append(el("div","ct",String(c.t||"")));
-      if(c.note) k.append(el("div","small muted",String(c.note)));
-      const m=el("div","meta");
-      if(c.prio) m.append(el("span","tag p-"+c.prio,c.prio));
-      m.append(el("span","tag"+(c.who?"":" soft"), c.who||"unassigned"));
-      if(c.due) m.append(el("span","tag sun",String(c.due)));
-      if(c.src) m.append(el("span","tag soft",String(c.src)));
-      k.append(m);
-      const href=safeHref(c.href); if(href) k.append(ext(el("a",null,"Open in Notion →"),href));
-      if(boardDb){
-        k.draggable=true;
-        k.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain",c.id); k.classList.add("dragging"); });
-        k.addEventListener("dragend",()=>k.classList.remove("dragging"));
-        const sel=el("select"); sel.setAttribute("aria-label","Move \""+c.t+"\" to lane");
-        LANES.forEach(x=>{ const o=el("option",null,x===c.lane?x:"Move to "+x); o.value=x; if(x===c.lane) o.selected=true; sel.append(o); });
-        sel.addEventListener("change",()=>moveCard(c.id, sel.value));
-        k.append(sel);
-      }
-      lane.append(k);
-    });
-    bd.append(lane);
-  });
-  $("tcBoard").textContent=String(openCards().length);
-  $("addForm").hidden=!boardDb;
-}
-$("addForm").addEventListener("submit",e=>{
-  e.preventDefault(); if(!boardDb) return;
-  const t=$("newTitle").value.trim(); if(!t) return;
-  boardDb.add({t:t.slice(0,160), lane:"To Do", who:$("newWho").value.trim().slice(0,40), prio:$("newPrio").value, due:"", src:"Added in room", note:"", href:"", o:Date.now(), u:Date.now()})
-    .then(()=>{ $("newTitle").value=""; $("newWho").value=""; $("newPrio").value=""; $("boardMsg").textContent="Added to To Do."; })
-    .catch(()=>{ $("boardMsg").textContent="Could not add the card. You may only have view access."; });
-});
 
 /* ============ hours (private) ============ */
 function renderHours(){
@@ -763,7 +653,7 @@ function renderAccount(){
 }
 
 function renderLive(){ renderOverview(); renderTodos(); renderChecks(); }
-function renderAll(){ renderLive(); renderBoard(); renderHours(); }
+function renderAll(){ renderLive(); renderHours(); }
 
 /* ============ tabs ============ */
 const tabs=[...document.querySelectorAll(".tab")];
@@ -778,7 +668,6 @@ window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
 /* ============ boot ============ */
 $("asof").textContent="Sources read "+fmt(REFRESHED)+" "+REFRESHED.slice(0,4);
-$("boardMsg").textContent="The board loads from the page's shared storage. Open the page on claude.ai to see and move cards.";
 renderAccount(); renderAll();
 show((location.hash||"").slice(1)||"overview");
 
@@ -799,14 +688,6 @@ show((location.hash||"").slice(1)||"overview");
     setSave("Saved and synced",true);
   },()=>{ clearTimeout(timer); setSave("Saved in this browser only"); });
 
-  /* board */
-  const col = db.collection("board");
-  col.onSnapshot(snap=>{
-    cards = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
-    boardDb = col;
-    $("boardMsg").textContent = cards.length ? "" : "No cards yet. Add the first one above.";
-    renderBoard(); renderOverview();
-  },()=>{ $("boardMsg").textContent="Could not load the board. Reload the page to try again."; });
 
   /* private store: only editors can read it */
   db.doc("private/room").onSnapshot(snap=>{
