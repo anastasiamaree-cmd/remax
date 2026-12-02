@@ -1,5 +1,8 @@
 # Changelog
 
+## v9 · 2 Dec 2026
+November logged: 16 h (Notion page Used Hours Status, now the hours source). Year to date 148 of 180 h. History notes added to the two API tasks in Notion.
+
 ## v8 · 2 Dec 2026
 First Notion QA page (REMAX // QA December 2, under Sitecare Tracking) plus four tasks in Project Tasks, linked both ways. Site check tab and Next up link to the latest QA page.
 

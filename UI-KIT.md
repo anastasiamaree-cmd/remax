@@ -23,7 +23,7 @@ Rules: never invent. Change an item only when a source says so; otherwise list i
 ## Sources
 | Section | Source |
 |---|---|
-| Client hours (`MONTHS`) | Notion "REMAX Europe - Sitecare Tracking" → Used Hours Status |
+| Client hours (`months` in private/room) | Notion page "Used Hours Status" (428aa4cf4ca981e5a4f2d980b6c0a564) under Sitecare Tracking |
 | Team time (`SCORO`) | Scoro project 568 time entries (PM time only; dev time is not in Scoro) |
 | Board | Notion Project Tasks `collection://2e3aa4cf-4ca9-80f2-88db-000b3484a155`, later the new client board |
 | To-dos, questions | Notion "My RE/MAX To-Dos", "Questions for Hanna (batch)" |

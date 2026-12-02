@@ -255,7 +255,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
   <div id="hoursBody" hidden>
     <div class="grid2">
       <div class="block">
-        <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Sitecare Tracking</span></div>
+        <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Used Hours Status</span></div>
         <div class="chart">
           <div class="yax" id="yax"></div>
           <div><div class="plot" id="plot"></div><div class="xax" id="xax"></div></div>
@@ -321,7 +321,8 @@ const PROPOSAL_DUE = "2026-12-10";
 
 const N = id => "https://app.notion.com/p/"+id;
 const LINKS = {
-  sitecare: N("2e3aa4cf4ca980baa33bc8a40833f448"),
+  sitecare: N("428aa4cf4ca981e5a4f2d980b6c0a564"),
+  space: N("2e3aa4cf4ca980baa33bc8a40833f448"),
   reference: N("424aa4cf4ca981b0b5b7c5a8e3c5d473"),
   calls: N("424aa4cf4ca980e583b9e0870b8f2bb0"),
   handover: N("421aa4cf4ca980a488d7dbfa4574aa36"),
@@ -422,7 +423,8 @@ const PEOPLE = [
   ["Partners","Polar Bay, Techwave","REMAX's SEO/GEO provider and digital SEO comms"]
 ];
 const LINKLIST = [
-  ["Sitecare Tracking","Scope, task database","Notion",LINKS.sitecare],
+  ["Sitecare Tracking","Scope, task database","Notion",LINKS.space],
+  ["Used Hours Status","Monthly hours log","Notion",LINKS.sitecare],
   ["Account Reference","Everything from the handover in one page","Notion",LINKS.reference],
   ["Call intro with REMAX","26 Nov notes and transcripts","Notion",LINKS.calls],
   ["Handover, 23 Nov","Notes from the recording","Notion",LINKS.handover],
