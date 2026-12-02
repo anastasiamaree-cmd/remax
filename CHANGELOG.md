@@ -1,5 +1,8 @@
 # Changelog
 
+## v4 · 2 Dec 2026
+First site check (run by Claude in Chrome on Anastasia's browser; the cloud session is blocked by Cloudflare). Results shown per check, four new board cards for Milutin, two new issues, reworded cookie, language and map checks. Week 49 ticks merged into the db.
+
 ## v3 · 30 Nov 2026
 Restyled to The Weather design system. Overview cut to one statement, four figures and up to four "Next up" rows. To-dos and Account moved to their own tabs. Hours tab shows Notion client hours next to Scoro team time (Oct 1.4 h, Nov 6.7 h). Tested: local render at 1280 px and 400 px with the brand fonts, no overflow or script errors. Not tested: live viewer sync, phone.
 

@@ -10,7 +10,7 @@ Read this first in any new session that touches the page.
 - **Audience:** Anastasia, managers, project team. Budgets and margin are fine here. No contractors.
 
 ## What a refresh may change
-Only the data block at the top of the `<script>`: `REFRESHED`, `MONTHS`, `SCORO`, `COST`, `TODOS`, `SOURCE_DONE`, `BOARD`, `ISSUES`, `UPDATES`, `CALLS`, `PEOPLE`, `LINKLIST`. Layout, styles and the `SITECHECK` / `WHO` / `MONTHLY` routines change only on request.
+Only the data block at the top of the `<script>`: `REFRESHED`, `MONTHS`, `SCORO`, `COST`, `TODOS`, `SOURCE_DONE`, `BOARD`, `ISSUES`, `UPDATES`, `SITE_RESULTS`, `CALLS`, `PEOPLE`, `LINKLIST`. Layout, styles and the `SITECHECK` / `WHO` / `MONTHLY` routines change only on request.
 
 Rules: never invent. Change an item only when a source says so; otherwise list it for confirmation. Keep todo ids stable (`mine-*`, `wait-*`, `hanna-*`): ticks are keyed by id.
 
@@ -29,3 +29,6 @@ Ticks: `localStorage` key `remax-room-v1` (migrates the v1 key `remax_dashboard_
 
 ## Loop for each change
 Edit → syntax check + one screenshot (fonts copied locally for the preview) (desktop and 400 px) → publish to the same URL → add a line to `CHANGELOG.md` → commit.
+
+## Site QA
+remax.eu and staging2 sit behind a Cloudflare challenge that blocks cloud sessions. Run the checklist from Anastasia's own browser (Claude in Chrome) and paste the results back.

@@ -337,7 +337,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 (function(){
 "use strict";
 /* ============ DATA: the only part a refresh changes ============ */
-const REFRESHED = "2026-11-30";
+const REFRESHED = "2026-12-02";
 
 const N = id => "https://app.notion.com/p/"+id;
 const LINKS = {
@@ -388,6 +388,7 @@ const TODOS = {
     ["mine-6","Share Misha's WhatsApp in #remax","","Urgent path while repo ownership is open."],
     ["mine-7","Update the Sitecare Tracking hours log","monthly",""],
     ["mine-8","Run the weekly site check","weekly",""],
+    ["mine-10","Send the 2 Dec site-check findings to Milutin","2 Dec","Price filter, speed drop, country filter, staging hero links."],
     ["mine-9","Track hours against ~15 h; tell Lisa or Stefan early if a month will run over","monthly",""]
   ],
   wait:[
@@ -402,6 +403,7 @@ const TODOS = {
     ["hanna-3","Can the old 2025 \"Re/max - Sitecare\" page be archived?","",""],
     ["hanna-4","Any context on Scoro project #395 (on hold since 2024)?","",""],
     ["hanna-5","Milutin's Scoro account is inactive. Reactivate, or do I log his hours?","",""],
+    ["hanna-7","Is \"K.K.T.C.\" as its own country in the filter a deliberate REMAX choice?","","Better asked to Lisa. It comes from REMAX's data."],
     ["hanna-6","Sergio has no Scoro account because of his flat rate?","","Answered 28 Nov: yes, don't count his cost."]
   ]
 };
@@ -413,6 +415,10 @@ const BOARD = [
   {t:"SEO & GEO improvements", lane:"In Progress", who:"Sergio", src:"Notion", href:N("421aa4cf4ca980bc8532f15bbf64f6c2")},
   {t:"Listing portal checks", lane:"In Progress", who:"", src:"Notion", href:N("421aa4cf4ca980d69c77d6b26ab0d49e")},
   {t:"WordPress core, plugin and theme updates", lane:"In Progress", who:"", src:"Notion", note:"Recurring.", href:N("2e3aa4cf4ca9809f8ff6ead640c0fd67")},
+  {t:"Minimum price filter lets cheaper listings through", lane:"To Do", who:"Milutin", due:"High", src:"Site check 2 Dec", note:"€300k+ search returns Turkish listings from €22,638. Request sends priceMin=300000&currency=EUR, so likely conversion on the API side. Confirm, then pass to Stefan/Sushant. Example: remax.eu/property?id=986349"},
+  {t:"Performance dropped: desktop 65 (was 84)", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"Mobile 79. Real-user data fails Core Web Vitals: LCP 5.3 s, CLS 0.59. Cold homepage load about 7.5 s. Rerun PageSpeed a few times before reporting."},
+  {t:"Country filter: AUT, HRV and N/A entries", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"Raw codes duplicate Austria and Croatia. Find out if it's our mapping or REMAX's data."},
+  {t:"Staging hero missing two links", lane:"To Do", who:"Milutin", src:"Site check 2 Dec", note:"\"Sell a home\" and \"Join our family\" are on production, not on staging2. Check before the next deploy."},
   {t:"Technical audit and prioritised fix list", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Core Web Vitals, WP and Elementor clean-up."},
   {t:"GitHub repo ownership transfer", lane:"To Do", who:"Milutin", src:"Call 26 Nov", note:"Misha owns both repos."},
   {t:"Semantic structure optimisation on listing pages", lane:"To Do", who:"", src:"Call 26 Nov", note:"Missing H1. Baseline fix, no client sign-off needed."},
@@ -428,13 +434,16 @@ const BOARD = [
 
 const ISSUES = [
   ["High","Listings portal slow, wrong countries showing","Data issue on REMAX's own API, now on staging and production."],
-  ["High","Core Web Vitals failing","Desktop score 84. Likely cause: assets not deferred, especially API-driven sections."],
+  ["High","Minimum price filter broken","Listings far below the minimum show up, all priced in Turkish lira so far. Found 2 Dec."],
+  ["High","Core Web Vitals failing","Desktop score 65 on 2 Dec (84 on 26 Nov). Real users: LCP 5.3 s, CLS 0.59."],
+  ["Medium","Country filter shows AUT, HRV, N/A","Duplicates of Austria and Croatia, plus listings without a country."],
   ["Medium","\"Find your home\" map slow","Triggers a full search and hangs about 40 seconds."],
   ["Medium","GitHub depends on Misha","He owns both repos and is slow to reply. Can block merges."],
   ["Low","Listing pages missing H1","Flagged by Sergio."]
 ];
 
 const UPDATES = [
+  ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. Cards on the board for Milutin.","Site check"],
   ["2026-11-30","Started the board restructure. Plan: finalise the table, send it to the client and set up a weekly call.","Your #daily-sync"],
   ["2026-11-28","Hanna: don't count Sergio's cost for REMAX, he is on a flat rate. How Milutin's hours are tracked is still open.","Slack DM"],
   ["2026-11-27","Hanna: the client rebranded. Write REMAX, no slash.","#daily-sync"],
@@ -455,14 +464,14 @@ const SITECHECK = [
   {g:"Front pages", items:[
     ["sc-home","Open remax.eu in a private window","Loads in about 3 s. Header, hero and footer in place. Nothing jumps while loading."],
     ["sc-buy","Click \"Buy a home\" on the homepage","Lands on the search page. This link broke in August."],
-    ["sc-cookie","Accept the cookie banner","It closes on the first click and stays closed."],
-    ["sc-lang","Switch to two other languages","Real translated text, no raw labels or English gaps."]
+    ["sc-cookie","Accept the cookie banner (from an EU connection)","It closes on the first click and stays closed. Outside the EU it may not show at all."],
+    ["sc-lang","Open a listing from a non-English country","The text reads properly. The site has no language switcher; ask Milutin how listing translations work."]
   ]},
   {g:"Listings portal", items:[
     ["sc-country","Open the country filter","Only REMAX Europe countries. Extra countries mean the API issue is back."],
     ["sc-price","Search with a minimum price","No results below that price."],
     ["sc-speed","Run one search and time it","Results in a few seconds. Note anything slower."],
-    ["sc-map","Open \"Find your home\" and move the map","Responds within about 10 s. Known to hang around 40 s."],
+    ["sc-map","Homepage Europe map: click a country","Results open within about 10 s. Known to hang around 40 s on the full search."],
     ["sc-listing","Open three single listings","Photos load, price and currency look right, the agent card shows."],
     ["sc-roomvo","Try the Roomvo restyle on one listing","The button shows and the restyled image loads."]
   ]},
@@ -477,6 +486,13 @@ const SITECHECK = [
     ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a card in Ready for Release."]
   ]}
 ];
+/* results of the last check: id -> [result, note] */
+const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", r:{
+  "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
+  "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","AUT, HRV, N/A"], "sc-price":["Fail","Turkish listings under the minimum"],
+  "sc-speed":["Pass","2–3 s"], "sc-map":["Recheck","Hover was instant; click a country next time"], "sc-listing":["Pass",""], "sc-roomvo":["Pass","5–9 s render"],
+  "sc-chat":["Pass",""], "sc-psi":["Fail","Desktop 65, mobile 79"], "sc-staging":["Fail","Hero links missing on staging"]
+}};
 const WHO = [
   ["Listings data, API, countries, currency","Stefan or Sushant (REMAX)","Email, copy Milutin"],
   ["Chat widget, Roomvo, \"by\" page","Andrija (REMAX) and Milutin","Email"],
@@ -584,7 +600,7 @@ function checkList(ul, items, bucket){
     const cb=el("input"); cb.type="checkbox"; cb.id="cb-"+id; cb.checked=done; cb.disabled=!!SOURCE_DONE[id];
     cb.addEventListener("change",()=>setDone(id,bucket,cb.checked));
     const lab=el("label"); lab.htmlFor=cb.id; lab.append(el("span","lbl",text)); if(hint) lab.append(el("span","hint",hint));
-    li.append(cb,lab, tag ? el("span","tag"+(/\d/.test(tag)&&!done?" fill":" soft"),tag) : el("span"));
+    li.append(cb,lab, tag ? el("span","tag"+(((/\d/.test(tag)||tag==="Fail")&&!done)||tag==="Fail"?" fill":tag==="Pass"?" soft":""),tag) : el("span"));
     ul.append(li);
   });
   return items.filter(([id])=>isDone(id,bucket)).length;
@@ -630,6 +646,8 @@ function renderOverview(){
   const rows=[];
   if(!monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
   if(!isDone("mine-3")) rows.push(["Send the board proposal","Lanes, assignees, requesting department. Decide Notion or Jira first.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, {text:"Open the board", view:"board"}]);
+  const fails=Object.values(SITE_RESULTS.r).filter(r=>r[0]==="Fail").length;
+  if(fails && !isDone("mine-10")) rows.push(["Send the site-check findings to Milutin", fails+" checks failed on "+fmt(SITE_RESULTS.date)+". Price filter first.","today",true,{text:"See the cards", view:"board"}]);
   if(!isDone("mine-4")) rows.push(["Book the client check-in","Hanna promised the client weekly slots on 26 Nov. Nothing is booked.","open", false]);
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false]);
@@ -655,7 +673,8 @@ function renderChecks(){
   SITECHECK.forEach(grp=>{
     const b=el("div","block"); const n=grp.items.filter(([id])=>isDone(id,"week")).length;
     const h=el("div","sh"); h.append(el("span","label",grp.g), el("span","small",n+" of "+grp.items.length)); b.append(h);
-    const ul=el("ul","check"); checkList(ul, grp.items.map(([id,t,hint])=>[id,t,"",hint]), "week"); b.append(ul); host.append(b);
+    const res = id => SITE_RESULTS.week===WEEK ? SITE_RESULTS.r[id] : null;
+    const ul=el("ul","check"); checkList(ul, grp.items.map(([id,t,hint])=>{ const r=res(id); return [id,t,r?r[0]:"", r&&r[1]? hint+" Last check: "+r[1]+"." : hint]; }), "week"); b.append(ul); host.append(b);
   });
   $("weekLabel").textContent="Week "+WEEK.slice(-2)+" · "+weekDone()+" of "+allCheck.length;
   $("tcCheck").textContent=weekDone()+"/"+allCheck.length;
