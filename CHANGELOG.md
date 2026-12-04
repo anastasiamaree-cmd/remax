@@ -1,5 +1,8 @@
 # Changelog
 
+## v11 · 4 Dec 2026
+Re-check results added: price filter still broken, country filter worse (FRA, ITA), PageSpeed 76 / 86. Three Notion tasks updated and assigned to Milutin; QA page marked with 04.12 notes.
+
 ## v10 · 2 Dec 2026
 Fixed: QA tasks were added to the archived Project Tasks board. Now on the new RE/MAX ↔ Weather Task Board (2 new, 2 existing updated). Room links point to the new board.
 

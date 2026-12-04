@@ -352,6 +352,7 @@ const ISSUES = [
 ];
 
 const UPDATES = [
+  ["2026-12-04","Re-check: speed up to 76 desktop / 86 mobile but still under 84. Price filter still broken. Country filter worse (FRA and ITA added). All three assigned to Milutin.","Site check"],
   ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. API issues go to Stefan, speed and staging to Milutin.","Site check"],
   ["2026-11-30","Board restructure started.","#daily-sync"],
   ["2026-11-27","The client rebranded. Write REMAX, no slash.","#daily-sync"],
@@ -396,9 +397,9 @@ const SITECHECK = [
 ];
 const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", notion:"https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac", r:{
   "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
-  "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","AUT, HRV, N/A"], "sc-price":["Fail","Turkish listings under the minimum"],
+  "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","4 Dec: AUT, HRV, FRA, ITA, N/A (worse)"], "sc-price":["Fail","4 Dec: still broken, e.g. id 988567 at €70,829"],
   "sc-speed":["Pass","2–3 s"], "sc-map":["Recheck","Hover was instant; click a country next time"], "sc-listing":["Pass",""], "sc-roomvo":["Pass","5–9 s render"],
-  "sc-chat":["Pass",""], "sc-psi":["Fail","Desktop 65, mobile 79"], "sc-staging":["Fail","Staging lacks two hero links that production has"]
+  "sc-chat":["Pass",""], "sc-psi":["Fail","4 Dec: desktop 76, mobile 86 (2 Dec: 65 / 79); real users still fail"], "sc-staging":["Fail","Staging lacks two hero links that production has"]
 }};
 const WHO = [
   ["Listings data, API, countries, currency, price filter","Stefan or Sushant (REMAX)","Email, copy Milutin"],
