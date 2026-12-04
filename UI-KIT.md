@@ -1,0 +1,41 @@
+# REMAX Project Room: working notes
+
+Read this first in any new session that touches the page.
+
+- **Page:** `index.html`, published as the private artifact https://claude.ai/artifact/DxZh7SdcgsjHwEcvnnCShU (same URL since v1).
+- **Look:** The Weather design system (artifact https://claude.ai/artifact/8E5875HvXqxxQKdYHX5xQA). Monochrome white and ink, square corners, no shadows, one theme. Big Caslon for the statement and big numbers, Museo Sans for the rest. Underlined text links with an arrow.
+- **Fonts:** licensed, internal only. Not in this repo. They are copied into the artifact at publish time from the design-system artifact (`project/fonts/...` → `fonts/...`). Fallbacks: Inter, Libre Caslon Display.
+- **Overview stays short:** one statement, four figures, max four "Next up" rows. Everything else lives on the other tabs.
+- **Naming:** write REMAX, never RE/MAX (client rebrand, Hanna, 27 Nov 2026). Notion page titles may still use the slash.
+- **Audience:** Anastasia's personal room (managers optional). Was shared with the organization. Developers see the board, site check, waiting list and account info. Hours, money, Anastasia's own to-dos, questions for Hanna and the monthly routine live in db doc `private/room` (rule: read and write at editor level), so only Anastasia and people she gives edit access see them. Never put money, rates or notes about people into the page source.
+
+## Board
+Retired 2 Dec. The task board lives in Notion: "RE/MAX ↔ Weather — Task Board" (`collection://428aa4cf-4ca9-819b-b0e0-000b1826960e`, inline on Sitecare Tracking, client-facing). The old Project Tasks database is archived ("Archived Board (pre-Dec 2026)"); never add to it. Always re-fetch the Sitecare Tracking page before writing. Property `Visibility`: "Internal only" for tasks REMAX shouldn't see, empty = client-visible. Views: "Team board" (all, cards show Assignee not Requested by) and "Client view" (filters out internal). Views don't restrict access: anyone with access to the database can open any view. The room links to it. Old `board` docs remain in the db, unused.
+
+## Colour
+Ink and white first. Butter yellow (`--sun`, brand kournikova) for attention. Priority: High tomato, Medium yellow, Low French gray. Lanes: To Do gray, In Progress yellow, On Hold cool gray, In Development sky, Ready for Release chlorine, Deployed ink.
+
+## What a refresh may change
+Public data block at the top of the `<script>`: `REFRESHED`, `WAITING`, `ISSUES`, `UPDATES`, `SITE_RESULTS`, `CALLS`, `PEOPLE`, `LINKLIST`. Private data: db `private/room` (retainer, months, scoro, cost, mine, hanna, sourceDone, monthly). Board: db `board`. Layout, styles and the `SITECHECK` / `WHO` / `MONTHLY` routines change only on request.
+
+Rules: never invent. Change an item only when a source says so; otherwise list it for confirmation. Keep todo ids stable (`mine-*`, `wait-*`, `hanna-*`): ticks are keyed by id.
+
+## Sources
+| Section | Source |
+|---|---|
+| Client hours (`months` in private/room) | Notion page "Used Hours Status" (428aa4cf4ca981e5a4f2d980b6c0a564) under Sitecare Tracking |
+| Team time (`SCORO`) | Scoro project 568 time entries (PM time only; dev time is not in Scoro) |
+| Board | Notion "RE/MAX ↔ Weather — Task Board" `collection://428aa4cf-4ca9-819b-b0e0-000b1826960e` (fields: Task, Status lanes, Priority, Department, Requested by, Assignee, Notes, Due Date) |
+| To-dos, questions | Notion "My RE/MAX To-Dos", "Questions for Hanna (batch)" |
+| Cost | Scoro project 568, Milutin's monthly charge. Sergio not counted (Hanna, 28 Nov). |
+| Latest, calls | Gmail, Slack (#remax, #daily-sync, DMs), Google Calendar |
+
+## Storage
+Ticks: `localStorage` key `remax-room-v1` (migrates the v1 key `remax_dashboard_checklist_v1`), mirrored to the artifact db doc `state/ticks` with newest `t` winning. Site-check ticks are per ISO week, monthly routine per month.
+
+## Loop for each change
+Edit → syntax check + one screenshot (fonts copied locally for the preview) (desktop and 400 px) → publish to the same URL → add a line to `CHANGELOG.md` → commit.
+
+## Site QA
+Weekly write-up: a Notion page "REMAX // QA <date>" under Sitecare Tracking, in the DSP QA format (Critical / Major / Minor / Decisions / Not checked / Passed; owner tags Dev, REMAX, Decision). Each fix gets a Task Board entry linked from its item; update an existing task instead of adding a duplicate. The board is client-facing, so keep task text client-appropriate. Set `SITE_RESULTS.notion` to the latest page.
+remax.eu and staging2 sit behind a Cloudflare challenge that blocks cloud sessions. Run the checklist from Anastasia's own browser (Claude in Chrome) and paste the results back.

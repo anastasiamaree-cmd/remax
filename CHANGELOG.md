@@ -1,0 +1,31 @@
+# Changelog
+
+## v11 · 4 Dec 2026
+Re-check results added: price filter still broken, country filter worse (FRA, ITA), PageSpeed 76 / 86. Three Notion tasks updated and assigned to Milutin; QA page marked with 04.12 notes.
+
+## v10 · 2 Dec 2026
+Fixed: QA tasks were added to the archived Project Tasks board. Now on the new RE/MAX ↔ Weather Task Board (2 new, 2 existing updated). Room links point to the new board.
+
+## v9 · 2 Dec 2026
+November logged: 16 h (Notion page Used Hours Status, now the hours source). Year to date 148 of 180 h. History notes added to the two API tasks in Notion.
+
+## v8 · 2 Dec 2026
+First Notion QA page (REMAX // QA December 2, under Sitecare Tracking) plus four tasks in Project Tasks, linked both ways. Site check tab and Next up link to the latest QA page.
+
+## v7 · 2 Dec 2026
+Board retired: Notion stays the team board. Overview now counts failed site checks and flags last month's hours when not logged. Room is for Anastasia; Notion for the team.
+
+## v6 · 2 Dec 2026
+Shared board in the db: drag or menu to move, add cards. Hours, money and personal PM notes moved out of the page into an editors-only db doc. Colour for priority and lane status, butter yellow for attention. Tested: local render with a mock store as owner and as a non-editor (no money in the page, Hours tab hidden), drag menu moves a card; live store checked at 'interact' level: private doc unreadable, board readable.
+
+## v4 · 2 Dec 2026
+First site check (run by Claude in Chrome on Anastasia's browser; the cloud session is blocked by Cloudflare). Results shown per check, four new board cards for Milutin, two new issues, reworded cookie, language and map checks. Week 49 ticks merged into the db.
+
+## v3 · 30 Nov 2026
+Restyled to The Weather design system. Overview cut to one statement, four figures and up to four "Next up" rows. To-dos and Account moved to their own tabs. Hours tab shows Notion client hours next to Scoro team time (Oct 1.4 h, Nov 6.7 h). Tested: local render at 1280 px and 400 px with the brand fonts, no overflow or script errors. Not tested: live viewer sync, phone.
+
+## v2 · 30 Nov 2026
+Rebuilt on the dsp: experience room base. Tabs: Overview, Board, Site check, Hours & cost, Team & links. New: derived "Focus now", six-lane board from Notion and call actions, weekly site check with "who gets it" table, monthly routine, hours chart Jan–Dec, cost model per Hanna's 28 Nov answer. Ticks sync through the artifact db. RE/MAX renamed to REMAX. Tested: local render at 1280 px light and 400 px dark, no overflow or script errors. Not tested: db sync in the live viewer, phone.
+
+## v1 · 26–27 Nov 2026
+Single-page PM dashboard, ticks in browser only.

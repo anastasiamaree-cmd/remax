@@ -1,445 +1,706 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RE/MAX Europe — PM Dashboard</title>
+<title>REMAX Project Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Libre+Caslon+Display&display=swap">
 <style>
-  :root{
-    /* layout idea: sticky top summary strip, then scannable sections stacked single-column, max-width ~980px */
-    --bg:#f6f7f9;
-    --surface:#ffffff;
-    --surface-2:#eef1f5;
-    --border:#dde2e8;
-    --text:#1a212c;
-    --text-muted:#5c6676;
-    --accent:#2f6fed;
-    --accent-soft:#e7eefd;
-    --good:#1f9254;
-    --good-soft:#e5f5ec;
-    --warning:#a9700a;
-    --warning-soft:#fbf0dc;
-    --critical:#c0392b;
-    --critical-soft:#fbe9e7;
-    --font-display:'Archivo', 'Arial Narrow', sans-serif;
-    --font-body:'Source Sans 3', 'Segoe UI', sans-serif;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#11151c;
-      --surface:#171c25;
-      --surface-2:#1e2530;
-      --border:#2b3341;
-      --text:#e7eaef;
-      --text-muted:#99a3b3;
-      --accent:#6ba0ff;
-      --accent-soft:#1c2740;
-      --good:#3fd092;
-      --good-soft:#143127;
-      --warning:#e4ac4b;
-      --warning-soft:#332508;
-      --critical:#f0685c;
-      --critical-soft:#3a1d19;
-      color-scheme:dark;
-    }
-  }
-  :root[data-theme="dark"]{
-    --bg:#11151c;
-    --surface:#171c25;
-    --surface-2:#1e2530;
-    --border:#2b3341;
-    --text:#e7eaef;
-    --text-muted:#99a3b3;
-    --accent:#6ba0ff;
-    --accent-soft:#1c2740;
-    --good:#3fd092;
-    --good-soft:#143127;
-    --warning:#e4ac4b;
-    --warning-soft:#332508;
-    --critical:#f0685c;
-    --critical-soft:#3a1d19;
-    color-scheme:dark;
-  }
+/* Layout: The Weather design system. Monochrome white and ink with the brand's butter yellow for attention, plus photo-palette colours only for priority and status; square corners, no shadows or gradients. Big Caslon for statements and big numbers, Museo Sans for everything else. Section = label left, content right; section headers = label, count, rule. One theme, as in the system. */
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-300.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-700.woff2") format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Big Caslon";src:url("fonts/BigCaslonFB-Regular.woff2") format("woff2");font-weight:400 500;font-display:swap}
+:root{
+  --surface:#ffffff; --surface-alt:#f5f5f5; --ink:#1c181a; --muted:#737373; --rule:#d9d9d9;
+  --french-gray:#d2d0dc; --cool-gray:#a4a1ba; --chart-bar:#d1d1d1;
+  --sun:#fff082; --tomato:#c9341f; --sky:#9cc9ff; --chlorine:#5ccfc6; --on-tomato:#ffffff;
+  --serif:"Big Caslon","Libre Caslon Display",Georgia,serif;
+  --sans:"Museo Sans",museo-sans,Inter,system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;border-radius:0}
+[hidden]{display:none!important}
+body{background:var(--surface);color:var(--ink);font:300 15px/22.5px var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+b,strong{font-weight:600}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:900px){.wrap{padding-left:max(30px,env(safe-area-inset-left,0px));padding-right:max(30px,env(safe-area-inset-right,0px))}}
+h1,h2,h3{margin:0;font-weight:500;text-wrap:balance}
+p{margin:0}
+.serif{font-family:var(--serif);font-weight:500}
+.label{font-size:18.75px;line-height:26.25px;font-weight:500}
+.small{font-size:12px;line-height:16px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
 
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:var(--font-body);
-    font-size:15px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:980px;margin:0 auto;padding:0 20px 80px;}
+/* links: underlined, arrow after */
+.link{display:inline-flex;align-items:center;gap:12px;font-weight:500;line-height:20px;text-decoration:none;padding-bottom:3px;border-bottom:1.5px solid var(--ink);background:none;border-top:0;border-left:0;border-right:0;color:var(--ink);font-family:inherit;font-size:15px;cursor:pointer}
+.link:hover{border-bottom-width:2.5px;padding-bottom:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:400 15px/15px var(--sans);padding:16px 28px;border:0;background:var(--french-gray);color:var(--ink);text-decoration:none;cursor:pointer;transition:background .3s}
+.btn:hover{background:var(--cool-gray)}
 
-  header.top{
-    position:sticky; top:0; z-index:20;
-    background:var(--bg);
-    border-bottom:1px solid var(--border);
-    padding:16px 20px;
-  }
-  header.top .inner{max-width:980px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  header.top h1{
-    font-family:var(--font-display);
-    font-weight:800;
-    font-size:21px;
-    margin:0;
-    letter-spacing:-0.01em;
-  }
-  header.top .meta{color:var(--text-muted);font-size:12.5px;}
-  header.top .meta b{color:var(--text);}
-  nav.jump{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;}
-  nav.jump a{
-    font-size:12.5px; font-weight:600; color:var(--text-muted);
-    text-decoration:none; padding:5px 10px; border-radius:999px;
-    border:1px solid transparent;
-  }
-  nav.jump a:hover{border-color:var(--border); color:var(--text);}
+/* header */
+header.top{padding-block:22px 26px}
+.top-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.save{display:inline-flex;align-items:center;gap:8px}
+.save::before{content:"";width:7px;height:7px;border:1.5px solid var(--ink)}
+.save.synced::before{background:var(--ink)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 30px;flex-wrap:wrap}
+.title-row h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,7vw,71.4px);line-height:1.1;letter-spacing:-.01em}
+.title-row .sub{margin-top:8px}
+.top-links{display:flex;gap:24px;flex-wrap:wrap}
 
-  section{padding:36px 0 8px; border-top:1px solid var(--border);}
-  section:first-of-type{border-top:none;}
-  section h2{
-    font-family:var(--font-display);
-    font-size:13px;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    color:var(--text-muted);
-    margin:0 0 16px;
-  }
-  section > p.lede{color:var(--text-muted); font-size:13.5px; margin:-8px 0 18px; max-width:65ch;}
+/* tabs */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1.5px solid var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.tablist{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:16px 0 13px;border:0;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;background:none;color:var(--muted);font:500 15px/20px var(--sans);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .n{font-weight:300;margin-left:6px}
+main{padding-block:48px 96px}
+section.view{display:flex;flex-direction:column;gap:64px}
 
-  /* stat tiles */
-  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
-  .tile{
-    background:var(--surface); border:1px solid var(--border); border-radius:10px;
-    padding:14px 16px;
-  }
-  .tile .label{font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; font-weight:600;}
-  .tile .value{font-family:var(--font-display); font-size:24px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums;}
-  .tile .sub{font-size:12px; color:var(--text-muted); margin-top:2px;}
-  .pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-top:6px;}
-  .pill.good{background:var(--good-soft); color:var(--good);}
-  .pill.warning{background:var(--warning-soft); color:var(--warning);}
-  .pill.critical{background:var(--critical-soft); color:var(--critical);}
-  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+/* section header: label left, count right, rule below */
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:4px}
+.block{display:flex;flex-direction:column;min-width:0}
+.lede{max-width:62ch;margin-bottom:20px}
 
-  /* budget gauge */
-  .gauge-card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px;}
-  .gauge-row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
-  .gauge-row .name{font-weight:600; font-size:14px;}
-  .gauge-row .figs{font-size:13px; color:var(--text-muted); font-variant-numeric:tabular-nums;}
-  .gauge-track{height:10px; background:var(--surface-2); border-radius:999px; overflow:hidden; border:1px solid var(--border);}
-  .gauge-fill{height:100%; border-radius:999px; background:var(--good);}
-  .gauge-caption{font-size:12.5px; color:var(--text-muted); margin-top:10px;}
+/* statement: label left, serif sentence right */
+.statement{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:30px;align-items:start}
+@media (max-width:760px){.statement{grid-template-columns:minmax(0,1fr);gap:10px}}
+.statement .label{padding-top:12px}
+.statement mark{background:none;box-shadow:inset 0 -0.42em 0 var(--sun);color:inherit;padding:0 2px}
+.statement p.serif{font-size:clamp(28px,4.4vw,45.75px);line-height:1.3}
 
-  /* timeline */
-  .timeline{position:relative; margin-left:8px; padding-left:22px; border-left:2px solid var(--border);}
-  .tl-item{position:relative; padding-bottom:22px;}
-  .tl-item:last-child{padding-bottom:0;}
-  .tl-item::before{
-    content:""; position:absolute; left:-29px; top:3px; width:12px; height:12px; border-radius:50%;
-    background:var(--surface); border:2px solid var(--text-muted);
-  }
-  .tl-item.done::before{border-color:var(--good); background:var(--good);}
-  .tl-item.next::before{border-color:var(--accent); background:var(--accent);}
-  .tl-item .date{font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em;}
-  .tl-item.next .date{color:var(--accent);}
-  .tl-item .title{font-weight:600; font-size:14.5px; margin-top:2px;}
-  .tl-item .desc{font-size:13px; color:var(--text-muted); margin-top:3px;}
+/* figures */
+.figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+@media (max-width:860px){.figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}}
+.fig{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--ink);padding-top:14px;min-width:0;text-decoration:none}
+.fig .v{font-family:var(--serif);font-weight:500;font-size:clamp(40px,5vw,57px);line-height:1.05;font-variant-numeric:tabular-nums}
+.fig .v small{font-family:var(--sans);font-size:15px;font-weight:300;margin-left:6px}
+.fig .k{font-weight:500}
+.fig .meter{height:4px;background:var(--surface-alt);margin-top:4px}
+.fig .meter i{display:block;height:100%;background:var(--ink)}
+a.fig:hover .k{text-decoration:underline}
 
-  /* checklist */
-  .check-groups{display:grid; gap:18px;}
-  .check-group h3{font-size:13.5px; font-weight:700; margin:0 0 8px; display:flex; align-items:center; gap:8px;}
-  .check-group h3 .count{font-size:11.5px; font-weight:600; color:var(--text-muted); background:var(--surface-2); border-radius:999px; padding:1px 8px;}
-  ul.checklist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
-  ul.checklist li{
-    display:flex; align-items:flex-start; gap:10px;
-    background:var(--surface); border:1px solid var(--border); border-radius:8px;
-    padding:9px 12px; font-size:13.5px;
-  }
-  ul.checklist li input[type=checkbox]{
-    margin-top:3px; width:15px; height:15px; accent-color:var(--accent); flex:none; cursor:pointer;
-  }
-  ul.checklist li label{cursor:pointer; flex:1;}
-  ul.checklist li.checked label{color:var(--text-muted); text-decoration:line-through;}
-  ul.checklist li .tag{font-size:10.5px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:999px; margin-left:6px; white-space:nowrap;}
+/* rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:start}
+.row .t{font-weight:500}
+.row .d{margin-top:2px}
+.row .act{margin-top:10px}
+.tag{display:inline-block;font:500 12px/16px var(--sans);padding:4px 8px;border:1px solid var(--ink);white-space:nowrap}
+.tag.fill{background:var(--ink);color:var(--surface)}
+.tag.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.tag.p-High{background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
+.tag.p-Medium{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.tag.p-Low{background:var(--french-gray);border-color:var(--french-gray);color:var(--ink)}
+.tag.fail{background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
+.tag.soft{border-color:var(--rule);background:var(--surface-alt)}
 
-  /* table */
-  .table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:10px;}
-  table{width:100%; border-collapse:collapse; font-size:13.5px; background:var(--surface);}
-  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
-  th{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); background:var(--surface-2); font-weight:700;}
-  tr:last-child td{border-bottom:none;}
-  td .role{color:var(--text-muted); font-size:12.5px;}
+/* checklists */
+ul.check{list-style:none;margin:0;padding:0}
+ul.check li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);align-items:start}
+ul.check input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:3px 0 0;border:1.5px solid var(--ink);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+ul.check input:checked{background:var(--ink)}
+ul.check input:checked::after{content:"";width:6px;height:3px;border-left:1.5px solid var(--surface);border-bottom:1.5px solid var(--surface);transform:rotate(-45deg) translate(1px,-1px)}
+ul.check input:disabled{opacity:.5;cursor:default}
+ul.check label{cursor:pointer}
+ul.check .hint{display:block;color:var(--muted);font-size:13px;line-height:19px;margin-top:2px}
+ul.check li.done .lbl{text-decoration:line-through;color:var(--muted)}
 
-  /* issues */
-  .issue{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); margin-bottom:8px;}
-  .issue:last-child{margin-bottom:0;}
-  .sev{flex:none; width:7px; align-self:stretch; border-radius:4px;}
-  .sev.high{background:var(--critical);}
-  .sev.med{background:var(--warning);}
-  .sev.low{background:var(--text-muted);}
-  .issue .t{font-weight:600; font-size:13.5px;}
-  .issue .d{font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px 60px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:48px 60px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:48px;min-width:0}
 
-  /* links */
-  .linklist{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px;}
-  .linklist a{
-    display:block; background:var(--surface); border:1px solid var(--border); border-radius:8px;
-    padding:10px 12px; text-decoration:none; color:var(--text); font-size:13.5px; font-weight:600;
-  }
-  .linklist a .u{display:block; font-weight:400; color:var(--text-muted); font-size:12px; margin-top:2px; word-break:break-all;}
+/* who table, tables */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;border-bottom:1px solid var(--ink)}
+.tbl{overflow-x:auto}
 
-  .sync-note{
-    display:flex; gap:8px; align-items:center; font-size:12px; color:var(--text-muted);
-    background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-top:10px;
-  }
+/* hours chart */
+.chart{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin-top:24px}
+.yax{position:relative;height:200px;font-size:12px;color:var(--muted)}
+.yax span{position:absolute;right:0;transform:translateY(50%);line-height:1}
+.plot{position:relative;height:200px;border-bottom:1px solid var(--ink)}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--surface-alt)}
+.target{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink)}
+.target b{position:absolute;right:0;top:-22px;font-size:12px;font-weight:500;background:var(--surface);padding:0 4px}
+.bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end}
+.bar{position:relative;background:var(--chart-bar);min-height:2px}
+.bar.hi{background:var(--ink)}
+.bar.none{background:none;border:1px dashed var(--chart-bar);border-bottom:0;height:100%}
+.bar span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:12px;line-height:14px;color:var(--muted);white-space:nowrap;background:var(--surface);padding:0 2px;z-index:1}
+.bar.hi span{color:var(--ink);font-weight:500}
+.xax{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.kv .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:500}
+.meter-l{height:6px;background:var(--surface-alt);margin:16px 0 10px}
+.meter-l i{display:block;height:100%;background:var(--ink)}
+.note{background:var(--surface-alt);padding:14px 16px;margin-top:16px}
 
-  footer{color:var(--text-muted); font-size:12px; text-align:center; padding:28px 0 6px;}
+/* links grid */
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 40px}
+.lnk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.lnk .n{font-weight:500}
+.lnk:hover .n{text-decoration:underline}
+.lnk .s{grid-row:1;grid-column:2;font-size:12px;color:var(--muted)}
+.lnk .d{color:var(--muted);font-size:13px}
+
+/* feed */
+.upd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.upd .when{font-weight:500;font-variant-numeric:tabular-nums}
+.upd .src{font-size:12px;color:var(--muted);margin-top:2px}
+
+footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;line-height:16px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.lock{background:var(--surface-alt);padding:16px 18px;max-width:62ch}
 </style>
-</head>
-<body>
 
-<header class="top">
-  <div class="inner">
+<header class="top wrap">
+  <div class="top-meta small">
+    <span>The Weather · internal · Anastasia's room</span>
+    <span class="save" id="saveState">Saved in this browser</span>
+  </div>
+  <div class="title-row">
     <div>
-      <h1>RE/MAX Europe — PM Dashboard</h1>
-      <div class="meta">Internal use · maintained alongside <b>Notion → Account Reference</b> · last synced <b>27 Nov 2026</b></div>
+      <h1>REMAX Europe</h1>
+      <p class="sub label">Sitecare retainer</p>
+    </div>
+    <div class="top-links">
+      <a class="link" href="https://remax.eu" target="_blank" rel="noopener">Production <span aria-hidden="true">→</span></a>
+      <a class="link" href="https://staging2.remax.eu" target="_blank" rel="noopener">Staging <span aria-hidden="true">→</span></a>
+      <a class="link" href="https://app.notion.com/p/428aa4cf4ca98114940dfc875ccd5bcd" target="_blank" rel="noopener">Task board in Notion <span aria-hidden="true">→</span></a>
+      <a class="link" href="https://app.notion.com/p/2e3aa4cf4ca980baa33bc8a40833f448" target="_blank" rel="noopener">Notion space <span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <nav class="jump">
-    <a href="#overview">Overview</a>
-    <a href="#budget">Budget &amp; margin</a>
-    <a href="#timeline">Timeline</a>
-    <a href="#checklist">Checklist</a>
-    <a href="#contacts">Contacts</a>
-    <a href="#issues">Open issues</a>
-    <a href="#links">Links</a>
-  </nav>
 </header>
 
-<div class="wrap">
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap tablist" role="tablist">
+    <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-view="todos" aria-selected="false">To-dos<span class="n" id="tcTodos"></span></button>
+    <button class="tab" role="tab" data-view="site-check" aria-selected="false">Site check<span class="n" id="tcCheck"></span></button>
+    <button class="tab" role="tab" data-view="hours" aria-selected="false" id="tabHours" hidden>Hours</button>
+    <button class="tab" role="tab" data-view="account" aria-selected="false">Account</button>
+  </div>
+</nav>
 
-  <section id="overview">
-    <h2>Overview</h2>
-    <div class="tiles">
-      <div class="tile">
-        <div class="label">Client</div>
-        <div class="value" style="font-size:18px;">RE/MAX Europe</div>
-        <div class="sub">~2 yr relationship · flagship account</div>
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="view" id="v-overview">
+  <div class="statement">
+    <div class="label" id="monthLabel"></div>
+    <p class="serif" id="statement"></p>
+  </div>
+  <div class="figures" id="figures"></div>
+  <div class="block">
+    <div class="sh"><span class="label">Next up</span><span class="small muted">worked out from dates, the site check and ticks</span></div>
+    <div class="rows" id="nextUp"></div>
+  </div>
+</section>
+
+<!-- TO-DOS -->
+<section class="view" id="v-todos" hidden>
+  <div class="grid2">
+    <div class="block" id="mineBlock" hidden>
+      <div class="sh"><span class="label">Mine</span><span class="small" id="cMine"></span></div>
+      <ul class="check" id="l-mine"></ul>
+      <p class="small muted" style="margin-top:12px">Master list: <a href="https://app.notion.com/p/424aa4cf4ca98114b399e00779f700c3" target="_blank" rel="noopener">My REMAX To-Dos in Notion</a>.</p>
+    </div>
+    <div class="col">
+      <div class="block">
+        <div class="sh"><span class="label">Waiting on others</span><span class="small" id="cWait"></span></div>
+        <ul class="check" id="l-wait"></ul>
       </div>
-      <div class="tile">
-        <div class="label">Retainer</div>
-        <div class="value">15h<span style="font-size:14px;font-weight:600;color:var(--text-muted);">/mo</span></div>
-        <div class="sub">averaged, flexible month to month</div>
-      </div>
-      <div class="tile">
-        <div class="label">Monthly fee</div>
-        <div class="value">€1,275</div>
-        <div class="sub">€15,300 / 180h budgeted over 12 mo</div>
-      </div>
-      <div class="tile">
-        <div class="label">Methodology due</div>
-        <div class="value" style="font-size:18px;">10 Dec</div>
-        <div class="sub">new board + working process to client</div>
+      <div class="block" id="hannaBlock" hidden>
+        <div class="sh"><span class="label">Questions for Hanna</span><span class="small" id="cHanna"></span></div>
+        <ul class="check" id="l-hanna"></ul>
       </div>
     </div>
-    <p class="lede" style="margin-top:16px;">
-      Handover from Hanna Pylypenko, effective the Nov 26 calls. Nov 11 the client (Yelyzaveta Bataieva) sent a formal
-      escalation over unanswered requests, technical quality and a stale task board — the Nov 26 calls introduced the
-      new team and a scope expansion (SEO/GEO + AI-search reporting) at no extra cost, in response.
-    </p>
-  </section>
+  </div>
+</section>
 
-  <section id="budget">
-    <h2>Budget &amp; margin</h2>
-    <p class="lede">Two separate targets — don't mix them up: a <b>client-facing hour average</b> (~15h/mo) and an
-      <b>internal margin floor</b> (cost must stay under 40% of the fee, i.e. margin ≥ 60%).</p>
+<!-- SITE CHECK -->
+<section class="view" id="v-site-check" hidden>
+  <div class="statement">
+    <div class="label" id="weekLabel"></div>
+    <div>
+      <p class="lede" style="margin:0 0 16px">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday. The write-up for the team goes in Notion, one page per week.</p>
+      <a class="link" id="qaLink" target="_blank" rel="noopener" href="https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac">Latest QA page in Notion <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="grid3" id="sitecheck"></div>
+  <div class="grid2">
+    <div class="block">
+      <div class="sh"><span class="label">Something broke: who gets it</span></div>
+      <div class="tbl"><table id="whoTbl"></table></div>
+      <p class="small muted" style="margin-top:12px">Client requests come in by email. Copy Milutin on dev tasks and Sergio on SEO, GEO and analytics.</p>
+    </div>
+    <div class="block" id="monthlyBlock" hidden>
+      <div class="sh"><span class="label">Every month</span><span class="small" id="cMonthly"></span></div>
+      <ul class="check" id="l-monthly"></ul>
+    </div>
+  </div>
+</section>
 
-    <div class="gauge-card">
-      <div class="gauge-row">
-        <div class="name">Internal labor cost vs. margin ceiling</div>
-        <div class="figs">€56 / mo avg · ceiling €510 / mo</div>
+<!-- HOURS (editors only, data from the private store) -->
+<section class="view" id="v-hours" hidden>
+  <div id="hoursLocked" class="lock">Hours and budget are visible to Anastasia and the people she gives edit access.</div>
+  <div id="hoursBody" hidden>
+    <div class="grid2">
+      <div class="block">
+        <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Used Hours Status</span></div>
+        <div class="chart">
+          <div class="yax" id="yax"></div>
+          <div><div class="plot" id="plot"></div><div class="xax" id="xax"></div></div>
+        </div>
+        <p class="small muted" style="margin-top:16px">Black bars: months over the 15 h average. Dashed: not logged yet. The client expects 15 h on average, not every month.</p>
       </div>
-      <div class="gauge-track"><div class="gauge-fill" style="width:11%;"></div></div>
-      <div class="gauge-caption">
-        <span class="pill good">Healthy — wide headroom</span><br>
-        €620 total labor cost logged since Jan 2026 (≈11 months) — almost all of it Hanna's and Chris's time so far.
-        Sergio's fixed monthly fee and Milutin's hours aren't in this figure yet (see note below) — add them in before
-        trusting this number fully.
+      <div class="col">
+        <div class="block"><div class="sh"><span class="label">Year to date</span></div><div id="ytd"></div></div>
+        <div class="block"><div class="sh"><span class="label">Two different hour counts</span></div><div id="scoro"></div></div>
       </div>
     </div>
-
-    <div class="sync-note">
-      ⚠️ Not yet reflected above: <b>Sergio</b> is paid a fixed monthly rate (no Scoro account, nothing to log).
-      <b>Milutin's</b> Scoro account exists but is <b>inactive</b> — his hours aren't logging yet. Open question sits
-      on the "Questions for Hanna" Notion page.
+    <div class="grid2" style="margin-top:64px">
+      <div class="block"><div class="sh"><span class="label">Margin</span><span class="small muted">cost under 40% of fee</span></div><div id="margin"></div></div>
+      <div class="block"><div class="sh"><span class="label">A month's cost</span></div><div class="tbl"><table id="costModel"></table></div></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="timeline">
-    <h2>Timeline</h2>
-    <div class="timeline">
-      <div class="tl-item done">
-        <div class="date">11 Nov 2026</div>
-        <div class="title">Client escalation</div>
-        <div class="desc">Yelyzaveta flags unanswered requests, Listings Portal/API issues, slow security handling, stale board.</div>
-      </div>
-      <div class="tl-item done">
-        <div class="date">23 Nov 2026</div>
-        <div class="title">Handover recording (Hanna &amp; Milutin)</div>
-        <div class="desc">Full technical + account handover captured on video; transcript is the source of truth over the thin auto-notes.</div>
-      </div>
-      <div class="tl-item done">
-        <div class="date">26 Nov 2026</div>
-        <div class="title">Client call + internal call</div>
-        <div class="desc">New team introduced to RE/MAX; scope expansion announced; bi-weekly ~15-min check-ins agreed with client.</div>
-      </div>
-      <div class="tl-item next">
-        <div class="date">Due 10 Dec 2026</div>
-        <div class="title">Proposed methodology + restructured board</div>
-        <div class="desc">Owed to RE/MAX within 1–2 weeks of the Nov 26 call, per Stefan. Swim-lane structure, assignees, department fields.</div>
-      </div>
-      <div class="tl-item">
-        <div class="date">Ongoing</div>
-        <div class="title">Bi-weekly check-ins</div>
-        <div class="desc">Rotating focus: general/board review ↔ SEO with Sergio. Cadence confirmation with Hanna still open.</div>
-      </div>
+<!-- ACCOUNT -->
+<section class="view" id="v-account" hidden>
+  <div class="grid3">
+    <div class="block">
+      <div class="sh"><span class="label">Open issues</span><span class="small muted">from the handover and site checks</span></div>
+      <div class="rows" id="issues"></div>
     </div>
-  </section>
-
-  <section id="checklist">
-    <h2>Checklist</h2>
-    <p class="lede">Personal tracker — mirrors the <b>My RE/MAX To-Dos</b> Notion page. Checking something here does not
-      update Notion by itself; say the word in chat and both get updated together.</p>
-    <div class="check-groups" id="checkGroups">
-
-      <div class="check-group">
-        <h3>To do (mine) <span class="count" data-group="mine"></span></h3>
-        <ul class="checklist" data-group="mine">
-          <li data-id="mine-1"><input type="checkbox" id="mine-1"><label for="mine-1">Decide Notion vs. Jira for the client-facing board — check guest-assignee support in Notion first</label></li>
-          <li data-id="mine-2"><input type="checkbox" id="mine-2"><label for="mine-2">Restructure board with swim lanes (To Do → In Progress → On Hold → In Development → Ready for Release → Deployed) + assignee/department fields</label></li>
-          <li data-id="mine-3"><input type="checkbox" id="mine-3"><label for="mine-3">Propose methodology + board to RE/MAX <span class="tag">due 10 Dec</span></label></li>
-          <li data-id="mine-4"><input type="checkbox" id="mine-4"><label for="mine-4">Confirm recurring cadence with Hanna, then set it up with the client</label></li>
-          <li data-id="mine-5"><input type="checkbox" id="mine-5"><label for="mine-5">Send formal intro email naming Milutin (dev) and Sergio (SEO) — keep Milutin off budget-sensitive threads</label></li>
-          <li data-id="mine-6"><input type="checkbox" id="mine-6"><label for="mine-6">Share Misha's WhatsApp in #remax (urgent-escalation path)</label></li>
-          <li data-id="mine-7"><input type="checkbox" id="mine-7"><label for="mine-7">Update Sitecare Tracking hours log monthly</label></li>
-          <li data-id="mine-8"><input type="checkbox" id="mine-8"><label for="mine-8">Weekly: click through remax.eu + listing portal myself to catch regressions early</label></li>
-          <li data-id="mine-9"><input type="checkbox" id="mine-9"><label for="mine-9">Track hours vs. ~15h/mo; flag to Lisa/Stefan if a month looks likely to run over</label></li>
-        </ul>
-      </div>
-
-      <div class="check-group">
-        <h3>Waiting on others <span class="count" data-group="waiting"></span></h3>
-        <ul class="checklist" data-group="waiting">
-          <li data-id="wait-1"><input type="checkbox" id="wait-1"><label for="wait-1">Milutin → full technical audit + prioritized fix list (Core Web Vitals desktop score 84)</label></li>
-          <li data-id="wait-2"><input type="checkbox" id="wait-2"><label for="wait-2">Milutin → checking whether GitHub repos can move off Misha</label></li>
-          <li data-id="wait-3"><input type="checkbox" id="wait-3"><label for="wait-3">Sergio → adapting SEO/GEO findings into a shareable list</label></li>
-          <li data-id="wait-4"><input type="checkbox" id="wait-4"><label for="wait-4">Sergio → following up with Misha (no reply as of 26 Nov)</label></li>
-        </ul>
-      </div>
-
-      <div class="check-group">
-        <h3>Open questions for Hanna <span class="count" data-group="hanna"></span></h3>
-        <ul class="checklist" data-group="hanna">
-          <li data-id="hanna-1"><input type="checkbox" id="hanna-1"><label for="hanna-1">Bi-weekly (client) vs. weekly (asked of team) — which cadence is actually intended?</label></li>
-          <li data-id="hanna-2"><input type="checkbox" id="hanna-2"><label for="hanna-2">Should Yelyzaveta join the recurring check-ins too?</label></li>
-          <li data-id="hanna-3"><input type="checkbox" id="hanna-3"><label for="hanna-3">Is the old 2025 "Re/max - Sitecare" page safe to archive?</label></li>
-          <li data-id="hanna-4"><input type="checkbox" id="hanna-4"><label for="hanna-4">Any context on formal Scoro project #395 (on hold since 2024)?</label></li>
-          <li data-id="hanna-5"><input type="checkbox" id="hanna-5"><label for="hanna-5">Milutin's Scoro account is inactive — reactivate, or should I log his hours for him?</label></li>
-          <li data-id="hanna-6"><input type="checkbox" id="hanna-6"><label for="hanna-6">Confirm: Sergio has no Scoro account because he's on a fixed monthly rate — correct?</label></li>
-        </ul>
-      </div>
-
+    <div class="block">
+      <div class="sh"><span class="label">Latest</span><span class="small muted">email, Slack, calls</span></div>
+      <div id="feed"></div>
     </div>
-  </section>
-
-  <section id="contacts">
-    <h2>Contacts</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Side</th><th>Name</th><th>Role</th></tr></thead>
-        <tbody>
-          <tr><td>Weather</td><td>Anastasia Marée</td><td class="role">Project manager — primary contact going forward</td></tr>
-          <tr><td>Weather</td><td>Milutin Jovanovic</td><td class="role">Developer</td></tr>
-          <tr><td>Weather</td><td>Sergio Sánchez</td><td class="role">SEO/GEO specialist (also dev background)</td></tr>
-          <tr><td>Weather (outgoing)</td><td>Hanna Pylypenko</td><td class="role">Senior PM, handing off the account</td></tr>
-          <tr><td>Weather (at-risk)</td><td>Michael "Misha" Magarik</td><td class="role">Owns both GitHub repos; historically slow — transfer to Milutin in progress</td></tr>
-          <tr><td>RE/MAX</td><td>Lisa Pribik</td><td class="role">Marketing — main day-to-day contact</td></tr>
-          <tr><td>RE/MAX</td><td>Stefan Venter</td><td class="role">Senior technical — listings API</td></tr>
-          <tr><td>RE/MAX</td><td>Sushant Agarwal</td><td class="role">Technical — listings API</td></tr>
-          <tr><td>RE/MAX</td><td>Andrija Goranovic</td><td class="role">Owns AI chatbot, "by" page, Roomvo restyler</td></tr>
-          <tr><td>RE/MAX</td><td>Yelyzaveta Bataieva</td><td class="role">Senior Digital Marketing Manager — sent the Nov 11 escalation</td></tr>
-        </tbody>
-      </table>
+    <div class="block">
+      <div class="sh"><span class="label">Calls</span></div>
+      <div id="calls"></div>
     </div>
-  </section>
+  </div>
+  <div class="block">
+    <div class="sh"><span class="label">People</span></div>
+    <div class="tbl"><table id="people"></table></div>
+  </div>
+  <div class="block">
+    <div class="sh"><span class="label">Links</span></div>
+    <div class="links" id="links"></div>
+  </div>
+  <div class="block">
+    <div class="sh"><span class="label">Where the data comes from</span></div>
+    <div class="tbl"><table id="sources"></table></div>
+  </div>
+</section>
 
-  <section id="issues">
-    <h2>Open issues</h2>
-    <div class="issue"><div class="sev high"></div><div><div class="t">Listings portal slow, wrong countries showing</div><div class="d">Data issue on RE/MAX's own API — appearing on both staging and production, which is unexpected.</div></div></div>
-    <div class="issue"><div class="sev high"></div><div><div class="t">Core Web Vitals failing</div><div class="d">Desktop performance score 84. Likely cause: assets not deferred, especially API-dependent sections.</div></div></div>
-    <div class="issue"><div class="sev med"></div><div><div class="t">"Find your home" map broken/slow</div><div class="d">Triggers a full search and hangs ~40 seconds.</div></div></div>
-    <div class="issue"><div class="sev low"></div><div><div class="t">Listing pages missing H1 tags</div><div class="d">Flagged by Sergio. Baseline fix, no client sign-off needed.</div></div></div>
-    <div class="issue"><div class="sev med"></div><div><div class="t">GitHub / Misha risk</div><div class="d">Repo owner historically slow/unresponsive; could block merge requests until transferred to Milutin.</div></div></div>
-  </section>
+</main>
 
-  <section id="links">
-    <h2>Key links</h2>
-    <div class="linklist">
-      <a href="https://remax.eu" target="_blank" rel="noopener">Production<span class="u">remax.eu</span></a>
-      <a href="https://staging2.remax.eu" target="_blank" rel="noopener">Staging<span class="u">staging2.remax.eu</span></a>
-      <a href="https://app.notion.com/p/2e3aa4cf4ca980baa33bc8a40833f448" target="_blank" rel="noopener">Sitecare Tracking (Notion)<span class="u">live monthly hours log</span></a>
-      <a href="https://app.notion.com/p/424aa4cf4ca981b0b5b7c5a8e3c5d473" target="_blank" rel="noopener">Account Reference (Notion)<span class="u">full compiled reference</span></a>
-      <a href="https://app.notion.com/p/424aa4cf4ca9817a9d6bfd193d488e22" target="_blank" rel="noopener">Questions for Hanna (Notion)<span class="u">batch log</span></a>
-      <a href="https://app.notion.com/p/424aa4cf4ca980e583b9e0870b8f2bb0" target="_blank" rel="noopener">Nov 26 call transcripts (Notion)<span class="u">client + internal</span></a>
-      <a href="https://the-weather-o.agencyanalytics.app/report/14112235/tkn.1fd587c94f569ce8ec19bdf400bec253" target="_blank" rel="noopener">SEO / analytics report<span class="u">AgencyAnalytics</span></a>
-      <a href="https://theweather.scoro.com/projects/view/568/finances?retainerPeriodId=867" target="_blank" rel="noopener">Scoro — Sitecare finances<span class="u">project 568</span></a>
-    </div>
-  </section>
-
-  <footer>Built for internal use by The Weather. Source of record for the account is Notion — this page is a personal working view.</footer>
-</div>
+<footer class="wrap">
+  <div class="foot"><span>REMAX Europe × The Weather</span><span id="asof"></span></div>
+</footer>
 
 <script>
 (function(){
-  var KEY = 'remax_dashboard_checklist_v1';
-  var state = {};
-  try{ state = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ state = {}; }
+"use strict";
+/* ============ PUBLIC DATA: shown to everyone who can open the page ============
+   Hours, money, Anastasia's own to-dos and questions live in the private store
+   (db doc private/room, readable by editors only). The task board lives in Notion. */
+const REFRESHED = "2026-12-02";
+const PROPOSAL_DUE = "2026-12-10";
 
-  function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-  }
+const N = id => "https://app.notion.com/p/"+id;
+const LINKS = {
+  sitecare: N("428aa4cf4ca981e5a4f2d980b6c0a564"),
+  space: N("2e3aa4cf4ca980baa33bc8a40833f448"),
+  reference: N("424aa4cf4ca981b0b5b7c5a8e3c5d473"),
+  calls: N("424aa4cf4ca980e583b9e0870b8f2bb0"),
+  handover: N("421aa4cf4ca980a488d7dbfa4574aa36"),
+  tasksDb: N("428aa4cf4ca98114940dfc875ccd5bcd"),
+  prod: "https://remax.eu",
+  staging: "https://staging2.remax.eu",
+  seo: "https://the-weather-o.agencyanalytics.app/report/14112235/tkn.1fd587c94f569ce8ec19bdf400bec253",
+  psi: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fremax.eu%2F"
+};
 
-  function updateCounts(){
-    document.querySelectorAll('.check-group').forEach(function(group){
-      var list = group.querySelector('ul.checklist');
-      if(!list) return;
-      var items = list.querySelectorAll('li');
-      var done = list.querySelectorAll('li.checked').length;
-      var countEl = group.querySelector('.count');
-      if(countEl) countEl.textContent = done + ' / ' + items.length;
-    });
-  }
+const WAITING = [
+  ["wait-1","Milutin: full technical audit and prioritised fix list","","Core Web Vitals failing."],
+  ["wait-2","Milutin: move the GitHub repos away from Misha","","Fallback is a fork."],
+  ["wait-3","Sergio: his SEO and GEO findings as a list to share","",""],
+  ["wait-4","Sergio: follow up with Misha","","No reply as of 26 Nov."]
+];
 
-  document.querySelectorAll('ul.checklist li').forEach(function(li){
-    var id = li.getAttribute('data-id');
-    var cb = li.querySelector('input[type=checkbox]');
-    if(state[id]){ cb.checked = true; li.classList.add('checked'); }
-    cb.addEventListener('change', function(){
-      state[id] = cb.checked;
-      li.classList.toggle('checked', cb.checked);
-      save();
-      updateCounts();
-    });
+
+const ISSUES = [
+  ["High","Minimum price filter broken","Listings far below the minimum show up, all priced in Turkish lira so far. REMAX API. Found 2 Dec."],
+  ["High","Core Web Vitals failing","Desktop score 65 on 2 Dec (84 on 26 Nov). Real users: LCP 5.3 s, CLS 0.59."],
+  ["High","Listings portal slow, wrong countries","Data issue on REMAX's API, on staging and production."],
+  ["Medium","Country filter shows AUT, HRV, N/A","Duplicates of Austria and Croatia, plus listings without a country."],
+  ["Medium","Homepage Europe map: full search hangs","About 40 seconds, per the handover."],
+  ["Medium","GitHub depends on Misha","He owns both repos and is slow to reply. Can block merges."],
+  ["Low","Listing pages missing H1","Flagged by Sergio."]
+];
+
+const UPDATES = [
+  ["2026-12-04","Re-check: speed up to 76 desktop / 86 mobile but still under 84. Price filter still broken. Country filter worse (FRA and ITA added). All three assigned to Milutin.","Site check"],
+  ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. API issues go to Stefan, speed and staging to Milutin.","Site check"],
+  ["2026-11-30","Board restructure started.","#daily-sync"],
+  ["2026-11-27","The client rebranded. Write REMAX, no slash.","#daily-sync"],
+  ["2026-11-26","Anastasia is the client contact from now on. Milutin is copied on dev requests, Sergio on SEO. A weekly 15-min stand-up with the client is planned.","Gmail"],
+  ["2026-11-26","Client call and internal call. Old board declared obsolete. New lanes agreed.","Notion call notes"],
+  ["2026-11-25","New team introduced to the client. SEO, GEO and AI-search reporting added to the retainer.","Gmail"],
+  ["2026-11-23","Handover recording with Hanna and Milutin.","Calendar, Drive"],
+  ["2026-11-11","Client escalation: unanswered requests, quality, slow security handling, stale board.","Gmail"]
+];
+
+const CALLS = [
+  ["","Weekly or bi-weekly check-in with the client","not booked"],
+  ["2026-11-26","Client intro call with the new team",""],
+  ["2026-11-23","Handover: Hanna and Milutin","recording in Drive"]
+];
+
+const SITECHECK = [
+  {g:"Front pages", items:[
+    ["sc-home","Open remax.eu in a private window","Loads in about 3 s. Header, hero and footer in place. Nothing jumps while loading."],
+    ["sc-buy","Click \"Buy a home\" on the homepage","Lands on the search page. This link broke in August."],
+    ["sc-cookie","Accept the cookie banner (from an EU connection)","It closes on the first click and stays closed. Outside the EU it may not show at all."],
+    ["sc-lang","Open a listing from a non-English country","The text reads properly. The site has no language switcher; ask Milutin how listing translations work."]
+  ]},
+  {g:"Listings portal", items:[
+    ["sc-country","Open the country filter","Only REMAX Europe countries, each once. Extra entries mean the API issue is back."],
+    ["sc-price","Search with a minimum price","No results below that price."],
+    ["sc-speed","Run one search and time it","Results in a few seconds. Note anything slower."],
+    ["sc-map","Homepage Europe map: click a country","Results open within about 10 s. Known to hang around 40 s on the full search."],
+    ["sc-listing","Open three single listings","Photos load, price and currency look right, the agent card shows."],
+    ["sc-roomvo","Try the Roomvo restyle on one listing","The button shows and the restyled image loads."]
+  ]},
+  {g:"Chat and leads", items:[
+    ["sc-chat","Open the chat widget and ask a simple question","It is called \"REMAX Agent\" and answers. It doesn't cover the \"Filter it your way\" button."],
+    ["sc-leads","WP admin: open the leads dashboard","New leads look real. A burst of junk means spam is back (Sept–Oct: about 1,940 phishing enquiries)."],
+    ["sc-mail","Scan your inbox for alert emails","No new burst of Listing API error alerts or security warnings."]
+  ]},
+  {g:"Health", items:[
+    ["sc-psi","Run PageSpeed Insights on remax.eu","Write down desktop and mobile scores. 26 Nov: desktop 84. 2 Dec: desktop 65, mobile 79."],
+    ["sc-updates","WP admin: Dashboard → Updates","Pending core or plugin updates get a Notion task for Milutin."],
+    ["sc-staging","Compare staging2 with production","Anything finished on staging but not live gets a Notion task."]
+  ]}
+];
+const SITE_RESULTS = {week:"2026-W49", date:"2026-12-02", notion:"https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac", r:{
+  "sc-home":["Pass","Cold load 7.3–7.8 s, warm 2.8–3.9 s"], "sc-buy":["Pass",""], "sc-cookie":["Not checked","No banner outside the EU"],
+  "sc-lang":["Not checked","No language switcher on the site"], "sc-country":["Fail","4 Dec: AUT, HRV, FRA, ITA, N/A (worse)"], "sc-price":["Fail","4 Dec: still broken, e.g. id 988567 at €70,829"],
+  "sc-speed":["Pass","2–3 s"], "sc-map":["Recheck","Hover was instant; click a country next time"], "sc-listing":["Pass",""], "sc-roomvo":["Pass","5–9 s render"],
+  "sc-chat":["Pass",""], "sc-psi":["Fail","4 Dec: desktop 76, mobile 86 (2 Dec: 65 / 79); real users still fail"], "sc-staging":["Fail","Staging lacks two hero links that production has"]
+}};
+const WHO = [
+  ["Listings data, API, countries, currency, price filter","Stefan or Sushant (REMAX)","Email, copy Milutin"],
+  ["Chat widget, Roomvo, \"by\" page","Andrija (REMAX) and Milutin","Email"],
+  ["Layout, speed, forms, WordPress","Milutin","Slack, then a Notion task"],
+  ["Rankings, H1, analytics, GEO","Sergio","Slack, then a Notion task"],
+  ["Repo access or merges stuck","Milutin; Misha by WhatsApp if urgent","Slack"],
+  ["New feature requests","Anastasia, before the work starts","Email"]
+];
+
+const PEOPLE = [
+  ["The Weather","Anastasia Marée","Project manager, main client contact"],
+  ["The Weather","Milutin Jovanovic","Developer"],
+  ["The Weather","Sergio Sánchez","SEO and GEO, also front and back end"],
+  ["The Weather, leaving","Hanna Pylypenko","Senior PM, handing over"],
+  ["The Weather","Misha Magarik","Owns both GitHub repos"],
+  ["REMAX","Lisa Pribik","Marketing, day-to-day contact"],
+  ["REMAX","Stefan Venter","Senior technical, listings API"],
+  ["REMAX","Sushant Agarwal","Technical, listings API"],
+  ["REMAX","Andrija Goranovic","AI chatbot, \"by\" page, Roomvo"],
+  ["REMAX","Yelyzaveta Bataieva","Senior Digital Marketing Manager"],
+  ["Partners","Polar Bay, Techwave","REMAX's SEO/GEO provider and digital SEO comms"]
+];
+const LINKLIST = [
+  ["Sitecare Tracking","Scope, task database","Notion",LINKS.space],
+  ["Used Hours Status","Monthly hours log","Notion",LINKS.sitecare],
+  ["Account Reference","Everything from the handover in one page","Notion",LINKS.reference],
+  ["Call intro with REMAX","26 Nov notes and transcripts","Notion",LINKS.calls],
+  ["Handover, 23 Nov","Notes from the recording","Notion",LINKS.handover],
+  ["REMAX ↔ Weather Task Board","The team's task board","Notion",LINKS.tasksDb],
+  ["SEO and analytics report","AgencyAnalytics","Web",LINKS.seo],
+  ["PageSpeed Insights","remax.eu","Web",LINKS.psi],
+  ["Production","remax.eu","Web",LINKS.prod],
+  ["Staging","staging2.remax.eu","Web",LINKS.staging]
+];
+const SOURCES = [
+  ["Task board","Notion: RE/MAX ↔ Weather Task Board","Live in Notion"],
+  ["Site check results","Weekly check of remax.eu; write-up in Notion (REMAX // QA <date>)","Weekly"],
+  ["Issues, latest, calls","Notion, Gmail, Slack, Google Calendar","Claude, on request"],
+  ["Ticks","This page","Live"]
+];
+
+/* ============ helpers ============ */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+const D = s => new Date(s+"T12:00:00");
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fmt = s => { const d=D(s); return d.getDate()+" "+MON[d.getMonth()]; };
+const eur = n => "€"+Math.round(n).toLocaleString("en-GB");
+const hrs = n => (n%1? n.toFixed(1) : String(n))+" h";
+const today = (()=>{ const t=new Date(); t.setHours(12,0,0,0); return t; })();
+const dayDiff = (a,b) => Math.round((b-a)/864e5);
+const ext = (a,href) => { a.href=href; a.target="_blank"; a.rel="noopener"; return a; };
+const safeHref = u => typeof u==="string" && u.startsWith("https://") ? u : "";
+const arrowLink = (text, href) => { const a=ext(el("a","link"),href); a.append(document.createTextNode(text+" "), el("span",null,"→")); return a; };
+function isoWeek(d){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=t.getUTCFullYear(); const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7); return y+"-W"+String(w).padStart(2,"0"); }
+const WEEK = isoWeek(today);
+const MONTH_KEY = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
+const clone = o => JSON.parse(JSON.stringify(o||{}));
+const table = (t, head, rows) => { t.innerHTML=""; const h=el("tr"); head.forEach(x=>h.append(el("th",null,x))); t.append(h); rows.forEach(r=>{ const tr=el("tr"); r.forEach(c=>tr.append(el("td",null,String(c)))); t.append(tr); }); };
+const mName = MONTH_LONG[today.getMonth()];
+const dueIn = dayDiff(today, D(PROPOSAL_DUE));
+const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+const daysLeft = lastDay - today.getDate();
+
+/* ============ live state ============ */
+let P = null;          /* private store, editors only */
+
+/* ticks: localStorage first, db doc state/ticks when available */
+const LS = "remax-room-v1", LS_OLD = "remax_dashboard_checklist_v1";
+let state = {todos:{}, weeks:{}, months:{}, t:0};
+try{
+  const raw = localStorage.getItem(LS);
+  if(raw) state = Object.assign(state, JSON.parse(raw));
+  else { const old = JSON.parse(localStorage.getItem(LS_OLD)||"{}"); if(old && typeof old==="object") state.todos = old; }
+}catch(e){}
+let dbDoc = null, pushTimer = null;
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+function setSave(txt, synced){ const s=$("saveState"); s.textContent=txt; s.classList.toggle("synced",!!synced); }
+function commit(){
+  state.t = Date.now(); saveLocal();
+  if(dbDoc){ clearTimeout(pushTimer); pushTimer = setTimeout(()=>{ dbDoc.set(clone(state)).catch(()=>setSave("Saved in this browser only")); }, 600); }
+  renderLive();
+}
+const srcDone = id => !!(P && P.sourceDone && P.sourceDone[id]);
+function isDone(id, bucket){
+  if(srcDone(id)) return true;
+  if(bucket==="week") return !!(state.weeks[WEEK]||{})[id];
+  if(bucket==="month") return !!(state.months[MONTH_KEY]||{})[id];
+  return !!state.todos[id];
+}
+function setDone(id, bucket, v){
+  if(bucket==="week") state.weeks=Object.assign({},state.weeks,{[WEEK]:Object.assign({},state.weeks[WEEK],{[id]:v})});
+  else if(bucket==="month") state.months=Object.assign({},state.months,{[MONTH_KEY]:Object.assign({},state.months[MONTH_KEY],{[id]:v})});
+  else state.todos=Object.assign({},state.todos,{[id]:v});
+  commit();
+}
+function tagFor(tag, done){
+  if(!tag) return el("span");
+  let cls="tag";
+  if(tag==="Fail") cls+=" fail";
+  else if(tag==="Pass") cls+=" soft";
+  else if(tag==="Recheck") cls+=" sun";
+  else if(/\d/.test(tag) && !done) cls+=" sun";
+  else if(tag!=="Not checked") cls+=" soft";
+  return el("span",cls,tag);
+}
+function checkList(ul, items, bucket){
+  ul.innerHTML="";
+  (items||[]).forEach(([id,text,tag,hint])=>{
+    const done=isDone(id,bucket);
+    const li=el("li",done?"done":"");
+    const cb=el("input"); cb.type="checkbox"; cb.id="cb-"+id; cb.checked=done; cb.disabled=srcDone(id);
+    cb.addEventListener("change",()=>setDone(id,bucket,cb.checked));
+    const lab=el("label"); lab.htmlFor=cb.id; lab.append(el("span","lbl",String(text))); if(hint) lab.append(el("span","hint",String(hint)));
+    li.append(cb,lab,tagFor(tag,done)); ul.append(li);
   });
-  updateCounts();
+  return (items||[]).filter(([id])=>isDone(id,bucket)).length;
+}
+const allCheck = SITECHECK.flatMap(g=>g.items);
+const weekDone = () => allCheck.filter(([id])=>isDone(id,"week")).length;
+const qaFails = () => SITE_RESULTS.week===WEEK ? Object.entries(SITE_RESULTS.r).filter(([,r])=>r[0]==="Fail") : [];
+
+/* private-derived numbers */
+function hoursInfo(){
+  if(!P || !Array.isArray(P.months)) return null;
+  const months=P.months, row=months.find(m=>m[0]===MONTH_KEY), logged=months.filter(m=>m[1]!=null);
+  return {months, row, logged, ytd:logged.reduce((s,m)=>s+m[1],0), monthLogged:!!(row && row[1]!=null), scoroNow:(P.scoro||{})[MONTH_KEY]};
+}
+
+/* ============ overview ============ */
+function renderOverview(){
+  $("monthLabel").textContent = mName+" "+today.getFullYear();
+  const H = hoursInfo();
+  const st=$("statement"); st.innerHTML="";
+  const parts=[];
+  if(H){ const pd=new Date(today.getFullYear(), today.getMonth()-1, 15); const pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0"); const prow=H.months.find(m=>m[0]===pk); if(prow && prow[1]==null) parts.push(MONTH_LONG[pd.getMonth()]+" hours are still not logged."); }
+  if(H && !H.monthLogged && daysLeft<=3) parts.push(mName+(daysLeft===0?" closes today":" closes in "+daysLeft+" days")+" and its hours are not logged yet.");
+  const fails = qaFails();
+  if(fails.length) parts.push(fails.length+" checks failed in this week's site check.");
+  if(!isDone("mine-3")) parts.push(dueIn>0 ? "The board proposal is due in "+dueIn+" days." : dueIn===0 ? "The board proposal is due today." : "The board proposal is overdue.");
+  if(!parts.length) parts.push("Nothing urgent. Everything dated is done.");
+  parts.forEach((t,i)=>{ if(i) st.append(document.createTextNode(" ")); st.append(i===0? el("mark",null,t) : document.createTextNode(t)); });
+
+  const f=$("figures"); f.innerHTML="";
+  const fig=(k,v,small,note,opts={})=>{
+    const c=el(opts.href?"a":opts.view?"button":"div","fig"); if(opts.href) ext(c,opts.href);
+    if(opts.view){ c.type="button"; c.style.cssText="background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit;cursor:pointer"; c.addEventListener("click",()=>go(opts.view)); }
+    c.append(el("span","k",k)); const vv=el("span","v",v); if(small) vv.append(el("small",null,small)); c.append(vv);
+    if(opts.meter!=null){ const m=el("div","meter"); const i=el("i"); i.style.width=Math.min(100,opts.meter)+"%"; m.append(i); c.append(m); }
+    c.append(el("span","small muted",note)); f.append(c);
+  };
+  if(H){
+    const R=P.retainer||{hoursPerMonth:15,yearHours:180};
+    if(H.monthLogged) fig(mName+" hours", String(H.row[1]), "of "+R.hoursPerMonth+" h", "client hours, Notion", {meter:H.row[1]/R.hoursPerMonth*100, view:"hours"});
+    else fig(mName+" hours", "—", "of "+R.hoursPerMonth+" h", "not in Notion yet"+(H.scoroNow?" · Scoro has "+hrs(H.scoroNow.total):""), {view:"hours"});
+    fig("Year to date", String(H.ytd), "of "+R.yearHours+" h", hrs(R.yearHours-H.ytd)+" left for "+(12-H.logged.length)+" months", {meter:H.ytd/R.yearHours*100, view:"hours"});
+  } else {
+    fig("Failed checks", String(fails.length), "", "this week", {view:"site-check"});
+    fig("Waiting on others", String(WAITING.filter(([id])=>!isDone(id,"todo")).length), "", "open items", {view:"todos"});
+  }
+  fig("Board proposal", String(Math.max(0,dueIn)), "days", isDone("mine-3")?"sent":"due "+fmt(PROPOSAL_DUE));
+  fig("Site check", String(weekDone()), "of "+allCheck.length, "week "+WEEK.slice(-2)+", resets Monday", {meter:weekDone()/allCheck.length*100, view:"site-check"});
+
+  const nx=$("nextUp"); nx.innerHTML="";
+  const rows=[];
+  if(H){ const pd=new Date(today.getFullYear(), today.getMonth()-1, 15); const pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0"); const prow=H.months.find(m=>m[0]===pk);
+    if(prow && prow[1]==null) rows.push(["Log "+MONTH_LONG[pd.getMonth()]+" hours","The month is closed and not logged. Ask Milutin for his charge, add your hours, update Sitecare Tracking.","overdue",true,{text:"Open the log", href:LINKS.sitecare}]); }
+  if(H && !H.monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
+  if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin. Tasks are in Notion.","today",true,{text:"Open the QA page", href:SITE_RESULTS.notion}]);
+  if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
+  if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
+  if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);
+  rows.slice(0,4).forEach(([t,d,tag,hot,act])=>{
+    const r=el("div","row"); const b=el("div"); b.append(el("div","t",t), el("div","d muted",d));
+    if(act){ const w=el("div","act"); let a;
+      if(act.href) a=arrowLink(act.text, act.href);
+      else { a=el("button","link"); a.type="button"; a.append(document.createTextNode(act.text+" "), el("span",null,"→")); a.addEventListener("click",()=>go(act.view)); }
+      w.append(a); b.append(w); }
+    r.append(b, tag? el("span","tag"+(hot?" sun":""),tag) : el("span")); nx.append(r);
+  });
+}
+
+/* ============ to-dos, checks ============ */
+function renderTodos(){
+  const nW=checkList($("l-wait"),WAITING,"todo"); $("cWait").textContent=nW+" of "+WAITING.length+" done";
+  $("mineBlock").hidden=!P; $("hannaBlock").hidden=!P;
+  let open=WAITING.length-nW;
+  if(P){
+    const nM=checkList($("l-mine"),P.mine,"todo"); $("cMine").textContent=nM+" of "+(P.mine||[]).length+" done";
+    const nH=checkList($("l-hanna"),P.hanna,"todo"); $("cHanna").textContent=nH+" of "+(P.hanna||[]).length+" answered";
+    open=(P.mine||[]).length-nM;
+  }
+  $("tcTodos").textContent=String(open);
+}
+function renderChecks(){
+  const host=$("sitecheck"); host.innerHTML="";
+  const res = id => SITE_RESULTS.week===WEEK ? SITE_RESULTS.r[id] : null;
+  SITECHECK.forEach(grp=>{
+    const b=el("div","block"); const n=grp.items.filter(([id])=>isDone(id,"week")).length;
+    const h=el("div","sh"); h.append(el("span","label",grp.g), el("span","small",n+" of "+grp.items.length)); b.append(h);
+    const ul=el("ul","check");
+    checkList(ul, grp.items.map(([id,t,hint])=>{ const r=res(id); return [id,t,r?r[0]:"", r&&r[1]? hint+" Last check: "+r[1]+"." : hint]; }), "week");
+    b.append(ul); host.append(b);
+  });
+  $("weekLabel").textContent="Week "+WEEK.slice(-2)+" · "+weekDone()+" of "+allCheck.length;
+  $("tcCheck").textContent=weekDone()+"/"+allCheck.length;
+  $("monthlyBlock").hidden=!P;
+  if(P){ const nMo=checkList($("l-monthly"), (P.monthly||[]).map(([id,t,hint])=>[id,t,"",hint]), "month"); $("cMonthly").textContent=MON[today.getMonth()]+" · "+nMo+" of "+(P.monthly||[]).length; }
+}
+
+/* ============ hours (private) ============ */
+function renderHours(){
+  $("tabHours").hidden=!P; $("hoursLocked").hidden=!!P; $("hoursBody").hidden=!P;
+  if(!P) return;
+  const H=hoursInfo(); const R=P.retainer;
+  const MAX=22, yax=$("yax"), plot=$("plot"), xax=$("xax"); yax.innerHTML=""; plot.innerHTML=""; xax.innerHTML="";
+  [0,5,10,15,20].forEach(v=>{ const s=el("span",null,String(v)); s.style.bottom=(v/MAX*100)+"%"; yax.append(s); if(v&&v!==15){ const g=el("div","gl"); g.style.bottom=(v/MAX*100)+"%"; plot.append(g);} });
+  const tl=el("div","target"); tl.style.bottom=(R.hoursPerMonth/MAX*100)+"%"; tl.append(el("b",null,R.hoursPerMonth+" h")); plot.append(tl);
+  const bars=el("div","bars");
+  H.months.forEach(([m,h])=>{ const idx=+m.slice(5)-1; const b=el("div","bar"+(h==null?" none":(h>R.hoursPerMonth?" hi":""))); if(h!=null){ b.style.height=(h/MAX*100)+"%"; b.append(el("span",null,String(h))); } b.title=MONTH_LONG[idx]+": "+(h==null?"not logged":h+" h"); bars.append(b); xax.append(el("span",null,MON[idx].slice(0,1))); });
+  plot.append(bars);
+  const last=H.logged[H.logged.length-1];
+  const ytd=$("ytd"); ytd.innerHTML="";
+  [["Logged Jan–"+MON[+last[0].slice(5)-1], hrs(H.ytd)],["Average per logged month", hrs(Math.round(H.ytd/H.logged.length*10)/10)],["Budget for the year", R.yearHours+" h · "+eur(R.yearFee)],["Left for months not logged", hrs(R.yearHours-H.ytd)],["Months over "+R.hoursPerMonth+" h", String(H.logged.filter(m=>m[1]>R.hoursPerMonth).length)]]
+    .forEach(([k,v])=>{ const r=el("div","kv"); r.append(el("span",null,k), el("span","v",v)); ytd.append(r); });
+  const sc=$("scoro"); sc.innerHTML="";
+  Object.keys(P.scoro||{}).sort().forEach(k=>{
+    const s=P.scoro[k], idx=+k.slice(5)-1, notion=(H.months.find(m=>m[0]===k)||[])[1];
+    const r=el("div","kv"); const l=el("span");
+    l.append(el("div",null,MONTH_LONG[idx]+": Notion "+(notion==null?"not logged":hrs(notion))), el("div","small muted","Scoro: "+(s.people||[]).map(([p,h])=>p+" "+hrs(h)).join(" · ")));
+    r.append(l, el("span","v","Scoro "+hrs(s.total))); sc.append(r);
+  });
+  sc.append(el("p","note","Notion has the hours we report to the client, developer time included. Scoro only has what the team logs there, mostly PM time. Milutin isn't logging in Scoro yet."));
+  const mg=$("margin"); mg.innerHTML=""; const cap=R.fee*R.costCap; const avgCost=P.cost.logged/(H.logged.length+1);
+  const k=(a,b)=>{ const r=el("div","kv"); r.append(el("span",null,a), el("span","v",b)); mg.append(r); };
+  k("Monthly fee", eur(R.fee)); k("Cost ceiling, 40%", eur(cap)+" a month"); k("Logged cost, average", eur(avgCost)+" a month");
+  const g=el("div","meter-l"); const gi=el("i"); gi.style.width=Math.min(100,avgCost/cap*100)+"%"; g.append(gi); mg.append(g);
+  mg.append(el("p","small muted",P.cost.note));
+  table($("costModel"),["Who","What counts","Status"],P.cost.rules||[]);
+}
+
+/* ============ account ============ */
+function renderAccount(){
+  const iss=$("issues");
+  ISSUES.forEach(([s,t,d])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t), el("div","d muted small",d)); r.append(b, el("span","tag p-"+s,s)); iss.append(r); });
+  const feed=$("feed");
+  UPDATES.forEach(([d,t,src])=>{ const r=el("div","upd"); const b=el("div"); b.append(el("p",null,t), el("div","src",src)); r.append(el("span","when",fmt(d)), b); feed.append(r); });
+  const calls=$("calls");
+  CALLS.forEach(([d,t,n])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",t)); if(d) b.append(el("div","d muted small",fmt(d))); const up=!d || D(d)>=today; r.append(b, el("span","tag"+(up?" sun":" soft"), n || (up?"upcoming":"done"))); calls.append(r); });
+  table($("people"),["Side","Name","Role"],PEOPLE);
+  const ln=$("links");
+  LINKLIST.forEach(([n,d,s,href])=>{ const a=ext(el("a","lnk"),href); a.append(el("span","n",n+" →"), el("span","s",s), el("span","d",d)); ln.append(a); });
+  table($("sources"),["Section","Source","Refresh"],SOURCES);
+  table($("whoTbl"),["What broke","Who","How"],WHO);
+}
+
+function renderLive(){ renderOverview(); renderTodos(); renderChecks(); }
+function renderAll(){ renderLive(); renderHours(); }
+
+/* ============ tabs ============ */
+const tabs=[...document.querySelectorAll(".tab")];
+function show(v){
+  if(!document.getElementById("v-"+v) || (v==="hours" && !P && $("tabHours").hidden)) v = v==="hours" ? "hours" : "overview";
+  tabs.forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));
+  document.querySelectorAll("section.view").forEach(s=>{ s.hidden = s.id!=="v-"+v; });
+}
+function go(v){ show(v); try{ history.replaceState(null,"","#"+v); }catch(e){ location.hash=v; } window.scrollTo(0,0); }
+tabs.forEach(t=>t.addEventListener("click",()=>go(t.dataset.view)));
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* ============ boot ============ */
+$("asof").textContent="Sources read "+fmt(REFRESHED)+" "+REFRESHED.slice(0,4);
+renderAccount(); renderAll();
+show((location.hash||"").slice(1)||"overview");
+
+(async()=>{
+  if(!window.claude || typeof window.claude.use!=="function") return;
+  let db=null;
+  try{ db = await window.claude.use("db"); }catch(e){}
+  if(!db) return;
+  const timer = setTimeout(()=>setSave("Saved in this browser · sync slow"),10000);
+
+  /* ticks */
+  const ref = db.doc("state/ticks");
+  ref.onSnapshot(snap=>{
+    clearTimeout(timer); dbDoc = ref;
+    const remote = snap.exists ? snap.data() : null;
+    if(remote && (remote.t||0) > (state.t||0)){ state = Object.assign({todos:{},weeks:{},months:{},t:0}, clone(remote)); saveLocal(); renderLive(); }
+    else if(state.t && (!remote || (remote.t||0) < state.t)){ ref.set(clone(state)).catch(()=>{}); }
+    setSave("Saved and synced",true);
+  },()=>{ clearTimeout(timer); setSave("Saved in this browser only"); });
+
+
+  /* private store: only editors can read it */
+  db.doc("private/room").onSnapshot(snap=>{
+    P = snap.exists ? clone(snap.data()) : null;
+    renderAll();
+    if((location.hash||"").slice(1)==="hours") show("hours");
+  },()=>{ P=null; renderAll(); });
+})();
 })();
 </script>
-
-</body>
-</html>
