@@ -1,5 +1,8 @@
 # Changelog
 
+## v17 · 11 Dec 2026
+Milutin's rate set to €25/h (Chris to confirm). Notion December dev rows recalculated: 0.37, 1.84, 2.21 h; December 5.60 client h.
+
 ## v16 · 11 Dec 2026
 Calculator: flat-rate people (Sergio 1:1), planned entries, year 2026 total and carry-over. Sergio's 3 Must-December SEO items added as planned (10 h).
 
