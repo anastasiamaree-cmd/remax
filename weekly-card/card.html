@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* Weekly REMAX update card, 1080x1350 (4:5). The Weather design system: white and ink, square corners, no gradients; Big Caslon for the statement, Museo Sans for the rest. Fonts load from ./fonts (licensed, not committed). */
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-300.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Big Caslon";src:url("fonts/BigCaslonFB-Regular.woff2") format("woff2");font-weight:400 500}
+@font-face{font-family:"Big Caslon";src:url("fonts/BigCaslonFB-Italic.woff2") format("woff2");font-weight:400 500;font-style:italic}
+:root{--ink:#1c181a;--muted:#737373;--panel:#f5f5f5;--rule:#d9d9d9;--dev:#1c181a;--pm:#a4a1ba;--seo:#fff082;--track:#ebebeb}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1350px;background:#fff}
+body{font-family:"Museo Sans",Inter,system-ui,sans-serif;font-weight:300;color:var(--ink);padding:84px 96px 68px;display:flex;flex-direction:column}
+body>*{flex-shrink:0}
+.label{font-weight:500;font-size:24px;letter-spacing:.14em;text-transform:uppercase}
+h1{font-family:"Big Caslon",Georgia,serif;font-weight:500;font-size:100px;line-height:1.02;letter-spacing:-.01em;margin-top:30px}
+h1 em{font-style:italic;font-weight:400;display:block}
+.sub{font-size:32px;color:var(--muted);margin-top:22px}
+.bar{display:flex;height:16px;background:var(--track);margin-top:36px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-direction:column;margin-top:22px}
+.lg{display:grid;grid-template-columns:22px 1fr auto;gap:16px;align-items:center;font-size:28px;padding:7px 0}
+.dot{width:18px;height:18px;border-radius:50%}
+.lg .v{font-variant-numeric:tabular-nums;color:var(--muted)}
+.panel{background:var(--panel);padding:34px 44px;margin-top:30px;display:flex;flex-direction:column;gap:22px}
+.sec .label{font-size:20px;color:var(--muted)}
+.sec ul{list-style:none;padding:0;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.sec li{font-size:27px;line-height:1.3;padding-left:26px;position:relative}
+.sec li::before{content:"";position:absolute;left:0;top:17px;width:10px;height:2px;background:var(--ink)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;padding-top:28px}
+.foot .r{font-size:22px;color:var(--muted)}
+</style></head>
+<body>
+<div class="label" id="kicker"></div>
+<h1><span id="used"></span><em id="of"></em></h1>
+<div class="sub" id="sub"></div>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+<div class="panel" id="panel"></div>
+<div class="foot"><span class="label">The Weather</span><span class="r" id="date"></span></div>
+<script>
+const D = window.CARD;
+const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+const h=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,"")+" h";
+document.getElementById("kicker").textContent=D.kicker;
+document.getElementById("used").textContent=h(D.used)+" used,";
+document.getElementById("of").textContent="of "+D.allowance+" this month.";
+document.getElementById("sub").textContent="This week "+h(D.week)+" · "+h(Math.max(0,D.allowance-D.used))+" left in "+D.month;
+const bar=document.getElementById("bar"), lg=document.getElementById("legend");
+D.types.forEach(t=>{ const i=el("i"); i.style.width=(t.hours/D.allowance*100)+"%"; i.style.background="var(--"+t.key+")"; bar.append(i);
+  const r=el("div","lg"); const d=el("span","dot"); d.style.background="var(--"+t.key+")"; if(t.key==="seo") d.style.boxShadow="inset 0 0 0 1.5px #d8c94d";
+  r.append(d, el("span",null,t.name), el("span","v",t.hours>0? h(t.hours) : (t.note||"0 h"))); lg.append(r); });
+const p=document.getElementById("panel");
+D.sections.forEach(s=>{ const sec=el("div","sec"); sec.append(el("div","label",s.title)); const ul=el("ul"); s.items.forEach(x=>ul.append(el("li",null,x))); sec.append(ul); p.append(sec); });
+document.getElementById("date").textContent=D.date;
+</script>
+</body></html>

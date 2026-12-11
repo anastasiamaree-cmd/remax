@@ -1,5 +1,8 @@
 # Changelog
 
+## v22 · 11 Dec 2026
+Weekly update becomes a visual card (template + renderer in weekly-card/). Week 50 card rendered, shown in the room and in a Gmail draft (not sent).
+
 ## v21 · 11 Dec 2026
 Weekly report moves to Mondays (week 50 draft for 14 Dec). H1 and country-label wording changed to the board's names, also in Notion Retainer hours. Open item: Sergio's real hourly cost.
 

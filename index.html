@@ -304,14 +304,16 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <!-- ACCOUNT -->
 <section class="view" id="v-account" hidden>
   <div class="block">
-    <div class="sh"><span class="label">Weekly update to REMAX</span><span class="small muted">every Monday, for the week before · draft here, send from your email</span></div>
+    <div class="sh"><span class="label">Weekly update to REMAX</span><span class="small muted">every Monday, for the week before · card + Gmail draft, sent by you</span></div>
     <div class="grid2" style="margin-top:16px">
       <div class="block">
         <div class="small muted" id="wkMeta"></div>
         <h3 id="wkSubject" style="margin:6px 0 12px;font-weight:500"></h3>
+        <img id="wkCard" alt="" style="display:block;width:100%;max-width:540px;height:auto;margin:4px 0 18px;border:1px solid var(--rule)" hidden>
         <div id="wkBody" style="white-space:pre-wrap;line-height:22.5px"></div>
         <div class="act" style="display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;align-items:center">
-          <button class="link" type="button" id="wkCopy">Copy email <span aria-hidden="true">→</span></button>
+          <a class="link" id="wkGmail" target="_blank" rel="noopener" hidden>Open Gmail draft <span aria-hidden="true">→</span></a>
+          <button class="link" type="button" id="wkCopy">Copy text <span aria-hidden="true">→</span></button>
           <span class="small muted" id="wkCopied"></span>
         </div>
         <ul class="check" id="l-weekly" style="margin-top:12px"></ul>
@@ -422,8 +424,9 @@ const CALLS = [
 /* weekly client email: newest first; "sent" is ticked in the room (todo id wk-<week>) */
 const WEEKLY = [
   {week:"2026-W50", date:"2026-12-14", range:"7\u201311 December", to:"Lisa, Stefan, Sushant, Andrija, Yelyzaveta; cc Milutin, Sergio",
-   subject:"REMAX website: weekly update, 7\u201311 December",
-   body:"Dear team,\n\nHere is what we worked on this week.\n\nDone\n\u2022 Listing pages: semantic structure optimisation.\n\u2022 Search filter: country labels reviewed and updated.\n\u2022 Weekly website check, and our check-in call on 11 December.\n\nIn progress\n\u2022 Find your home: the page now scrolls down to the results and shows a loading state while they appear. It's on staging and goes live soon.\n\u2022 Slow listing results: the cause is large images from the Estonia and Finland listings provider. We'll send them the image sizes to use.\n\u2022 Site speed: analysis done, fixes being planned.\n\nNext week\n\u2022 SEO: review of the key analytics events and set-up of the monthly visibility report.\n\nDecember so far: 5.6 of 15 hours.\n\nBest regards,\nAnastasia"}
+   subject:"REMAX website: weekly update, 7\u201311 December", card:"cards/2026-W50.png",
+   gmail:"https://mail.google.com/mail/?authuser=anastasia.maree@theweather.agency#all?compose=thread-f:1884293215469663984%2Bmsg-a:r-1087027787868631428",
+   body:"Dear team,\n\nHere is our update for last week: what was done, what is in progress and what comes next, with the hours used so far this month.\n\n[weekly card]\n\nLet me know if you have any questions.\n\nBest regards,\nAnastasia"}
 ];
 
 const SITECHECK = [
@@ -759,6 +762,8 @@ function renderWeekly(){
   const w=WEEKLY[0]; if(!w) return;
   $("wkMeta").textContent="Week "+w.week.slice(-2)+" \u00b7 "+w.range+" \u00b7 to "+w.to;
   $("wkSubject").textContent=w.subject; $("wkBody").textContent=w.body;
+  if(w.card){ $("wkCard").src=w.card; $("wkCard").alt="Weekly card, "+w.range; $("wkCard").hidden=false; }
+  if(safeHref(w.gmail)){ $("wkGmail").href=w.gmail; $("wkGmail").hidden=false; }
   checkList($("l-weekly"), [["wk-"+w.week, "Sent to REMAX", "", "Tick once it's gone out."]], "todo");
   const hi=$("wkHistory"); hi.innerHTML="";
   const older=WEEKLY.slice(1);
