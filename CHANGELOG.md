@@ -1,5 +1,8 @@
 # Changelog
 
+## v25 · 11 Dec 2026
+Card reworked in the website's style: Big Caslon statement with two inline Website photos (stadium seats, cherry), left-column labels, thin ink rules between blocks and rows. Gmail draft replaced.
+
 ## v24 · 11 Dec 2026
 Card redesigned on the design system's SocialPost and report-slide rules (Libre Caslon numbers, black/grey bars, TW icon, no wordmark). Gmail draft replaced.
 

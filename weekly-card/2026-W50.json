@@ -1,6 +1,5 @@
 {
  "label": "weekly update · 7–11 December",
- "title": "REMAX website",
  "used": 5.6,
  "week": 5.21,
  "allowance": 15,
@@ -17,7 +16,7 @@
   {
    "name": "SEO & GEO",
    "hours": 0,
-   "note": "next week"
+   "note": "from next week"
   }
  ],
  "sections": [
@@ -43,5 +42,19 @@
     "SEO: analytics events review and visibility report set-up"
    ]
   }
+ ],
+ "statementLabel": "This week",
+ "statement": [
+  "A clearer structure ",
+  {
+   "photo": "75ca1dc05210802786c65ddc484e6c57",
+   "alt": "Rows of green stadium seats"
+  },
+  " for the listing pages, and tidier labels ",
+  {
+   "photo": "ba8dc1d758f6dc15d72198a3ef36537b",
+   "alt": "A cherry on a fork"
+  },
+  " in the search filter."
  ]
 }
