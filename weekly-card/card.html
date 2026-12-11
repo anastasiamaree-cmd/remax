@@ -1,74 +1,108 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-/* Weekly REMAX update card, 1080x1350 (4:5), in the style of theweather.agency:
-   - SocialPost frame: underlined label top centre, TW zigzag icon bottom centre, no wordmark.
-   - Statement: section label in a left column, a Big Caslon sentence on the right with small InlinePhotos between words
-     (Website photos from the design system; colour comes from the photos only).
-   - Rows separated by thin ink rules, like the awards list on the site. Numbers in Libre Caslon Display.
-   - Keep digits out of the Big Caslon statement (old-style figures); dates go in the label.
-   Fonts load from ./fonts and photos from ./photos (both copied in by render.js; licensed, not committed). */
+/* Weekly REMAX update card, 1080x1350 (4:5), in the style of theweather.agency.
+   - Label: underlined, top centre (SocialPost). Footer: TW zigzag icon (footer "icon") or The Weather wordmark (footer "logo",
+     the vector wordmark from the design system's Logos, black, with clear space; never recoloured or stretched).
+   - Blocks: section label in a left column, content on the right, separated by 1.5px ink rules; list rows split by 1px ink rules (awards list on the site).
+   - Statement: Big Caslon sentence with small InlinePhotos (design system Website photos). No digits in Big Caslon (old-style figures).
+   - Hours, three styles: "rows" (number + meter + rows), "stacked" (one bar split by work type, legend rows),
+     "bars" (one bar per work type). Work-type colours: development ink, project management cool-gray #A4A1BA,
+     SEO & GEO kournikova #FFF082 (brand book colours). Numbers in Libre Caslon Display.
+   Fonts load from ./fonts, photos and wordmark from ./photos (copied in by render.js; licensed, not committed). */
 @font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-300.woff2") format("woff2");font-weight:300}
 @font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-500.woff2") format("woff2");font-weight:500}
 @font-face{font-family:"Big Caslon";src:url("fonts/BigCaslonFB-Regular.woff2") format("woff2");font-weight:400 500}
 @font-face{font-family:"Libre Caslon Display";src:url("fonts/LibreCaslonDisplay-Regular.woff2") format("woff2");font-weight:400}
-:root{--ink:#1c181a;--muted:#737373;--track:#e6e6e6}
+:root{--ink:#1c181a;--muted:#737373;--track:#ececec;--c-ink:#1c181a;--c-grey:#a4a1ba;--c-yellow:#fff082}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1350px;background:#fff}
 body{position:relative;font-family:"Museo Sans",Inter,system-ui,sans-serif;font-weight:300;color:var(--ink)}
 .label{position:absolute;top:47px;left:0;right:0;text-align:center;font-weight:500;font-size:25px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
 .icon{position:absolute;left:50%;bottom:70px;width:73px;height:18px;transform:translateX(-50%);color:var(--ink)}
-.content{position:absolute;top:128px;left:84px;right:84px;bottom:130px;display:flex;flex-direction:column}
+.logo{position:absolute;left:50%;bottom:58px;width:196px;height:auto;transform:translateX(-50%)}
+.content{position:absolute;top:122px;left:84px;right:84px;bottom:130px;display:flex;flex-direction:column}
+body.f-logo .content{bottom:140px}
 .content>*{flex-shrink:0}
-/* one block = left label column + right content, separated by a thin ink rule */
-.blk{display:grid;grid-template-columns:190px 1fr;column-gap:24px;border-top:1.5px solid var(--ink);padding:26px 0 28px}
-.blk:first-child{border-top:0;padding-top:24px}
+.blk{display:grid;grid-template-columns:190px 1fr;column-gap:24px;border-top:1.5px solid var(--ink);padding:28px 0 30px}
+.blk:first-child{border-top:0}
 .k{font-weight:500;font-size:22px;line-height:30px}
 .k small{display:block;font-weight:300;font-size:18px;color:var(--muted);margin-top:2px}
-/* statement with inline photos */
-.st{font-family:"Big Caslon",Georgia,serif;font-weight:500;font-size:56px;line-height:1.16;letter-spacing:-.005em}
+.st{font-family:"Big Caslon",Georgia,serif;font-weight:500;font-size:var(--st,56px);line-height:1.16;letter-spacing:-.005em}
 .st img{display:inline-block;width:1.44em;height:.93em;object-fit:cover;vertical-align:-.1em;margin:0 .04em}
-/* hours */
+/* hours headline: one big line, the rest small */
 .hrs{display:grid;grid-template-columns:auto 1fr;column-gap:26px;align-items:end}
 .hrs .n{font-family:"Libre Caslon Display",Georgia,serif;font-size:118px;line-height:.82}
 .hrs .t{font-size:24px;line-height:1.35;padding-bottom:4px}
 .hrs .t b{font-weight:500}
 .hrs .t span{color:var(--muted)}
-.meter{grid-column:1/-1;height:6px;background:var(--track);margin:22px 0 6px;position:relative}
-.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.meter{height:6px;background:var(--track);margin:22px 0 6px;position:relative;display:flex}
+.meter i{display:block;height:100%}
+.meter.stacked{height:22px;margin:24px 0 8px}
 .rows{list-style:none}
 .rows li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-top:1px solid var(--ink);padding:9px 0 8px;font-size:23px;line-height:1.3}
 .rows li:first-child{border-top:0;padding-top:0}
-.rows .v{font-family:"Libre Caslon Display",Georgia,serif;font-size:30px;line-height:1;white-space:nowrap}
-.rows .v.soon{font-family:"Museo Sans",sans-serif;font-size:19px;color:var(--muted)}
 .hours .rows{margin-top:6px}
 .hours .rows li:first-child{border-top:1px solid var(--ink);padding-top:9px}
+.rows .nm{display:flex;align-items:baseline;gap:12px}
+.sw{display:inline-block;width:16px;height:16px;flex:0 0 16px;transform:translateY(1px)}
+.sw.c-yellow{box-shadow:inset 0 0 0 1px rgba(28,24,26,.25)}
+.rows .v{font-family:"Libre Caslon Display",Georgia,serif;font-size:30px;line-height:1;white-space:nowrap}
+.rows .v.soon,.br .v.soon{font-family:"Museo Sans",sans-serif;font-size:19px;color:var(--muted)}
+/* per-type bars */
+.bars{margin-top:20px;display:flex;flex-direction:column}
+.br{display:grid;grid-template-columns:max-content 1fr 150px;gap:18px;align-items:center;border-top:1px solid var(--ink);padding:11px 0}
+.br .l{font-size:22px;white-space:nowrap;min-width:280px}
+.br .track{height:14px;background:var(--track);position:relative}
+.br .track i{position:absolute;left:0;top:0;bottom:0}
+.br .v{font-family:"Libre Caslon Display",Georgia,serif;font-size:30px;line-height:1;text-align:right;white-space:nowrap}
+.c-ink{background:var(--c-ink)}.c-grey{background:var(--c-grey)}.c-yellow{background:var(--c-yellow)}
 </style></head>
 <body>
 <div class="label" id="label"></div>
 <div class="content" id="content"></div>
-<svg class="icon" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg>
 <script>
 const D = window.CARD;
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 const n1=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,"");
 const content=document.getElementById("content");
 document.getElementById("label").textContent=D.label;
+if(D.statementSize) document.documentElement.style.setProperty("--st", D.statementSize+"px");
 function blk(label, sub, body, cls){ const b=el("div","blk"+(cls?" "+cls:"")); const k=el("div","k",label); if(sub) k.append(el("small",null,sub)); b.append(k, body); content.append(b); }
+const col=t=>"c-"+(t.color||"ink");
+const val=t=>t.hours>0? n1(t.hours)+" h" : (t.note||"0");
 
-// 1. statement: strings and {photo, alt}
-const st=el("p","st");
-D.statement.forEach(p=>{ if(typeof p==="string") st.append(document.createTextNode(p)); else { const i=el("img"); i.src="photos/"+p.photo+".jpg"; i.alt=p.alt||""; st.append(i);} });
-blk(D.statementLabel||"This week", null, st);
+function statement(){
+  const st=el("p","st");
+  D.statement.forEach(p=>{ if(typeof p==="string") st.append(document.createTextNode(p)); else { const i=el("img"); i.src="photos/"+p.photo+".jpg"; i.alt=p.alt||""; st.append(i);} });
+  blk(D.statementLabel||"This week", null, st);
+}
+function hours(){
+  const style=D.hoursStyle||"rows";
+  const h=el("div"); const head=el("div","hrs"); head.append(el("div","n",n1(D.used)));
+  const t=el("div","t"); t.append(el("b",null,"of "+D.allowance+" hours used in "+D.month), document.createElement("br"), el("span",null,n1(Math.max(0,D.allowance-D.used))+" h left · "+n1(D.week)+" h this week"));
+  head.append(t); h.append(head);
+  if(style==="bars"){
+    const bars=el("div","bars");
+    D.types.forEach(x=>{ const r=el("div","br"); r.append(el("span","l",x.name)); const tr=el("div","track");
+      if(x.hours>0){ const f=el("i",col(x)); f.style.width=(x.hours/D.allowance*100)+"%"; tr.append(f); }
+      r.append(tr, el("span","v"+(x.hours>0?"":" soon"), val(x))); bars.append(r); });
+    h.append(bars);
+  } else {
+    const m=el("div","meter"+(style==="stacked"?" stacked":""));
+    if(style==="stacked") D.types.forEach(x=>{ if(x.hours>0){ const f=el("i",col(x)); f.style.width=(x.hours/D.allowance*100)+"%"; m.append(f);} });
+    else { const f=el("i","c-ink"); f.style.width=Math.min(100,D.used/D.allowance*100)+"%"; m.append(f); }
+    h.append(m);
+    const hr=el("ul","rows"); D.types.forEach(x=>{ const li=el("li"); const nm=el("span","nm"); if(style==="stacked") nm.append(el("i","sw "+col(x))); nm.append(el("span",null,x.name));
+      li.append(nm, el("span","v"+(x.hours>0?"":" soon"), val(x))); hr.append(li); }); h.append(hr);
+  }
+  blk("Hours", D.month, h, "hours");
+}
+function sections(){ D.sections.forEach(s=>{ const ul=el("ul","rows"); s.items.forEach(x=>ul.append(el("li",null,x))); blk(s.title, null, ul); }); }
+const parts={statement,hours,sections};
+(D.order||["statement","hours","sections"]).forEach(k=>parts[k]());
 
-// 2. hours
-const h=el("div"); const hrsTop=el("div","hrs"); hrsTop.append(el("div","n",n1(D.used)));
-const t=el("div","t"); t.append(el("b",null,"of "+D.allowance+" hours used in "+D.month), document.createElement("br"), el("span",null,n1(Math.max(0,D.allowance-D.used))+" h left · "+n1(D.week)+" h this week"));
-hrsTop.append(t); const m=el("div","meter"); const f=el("i"); f.style.width=Math.min(100,D.used/D.allowance*100)+"%"; m.append(f); hrsTop.append(m); h.append(hrsTop);
-const hr=el("ul","rows"); D.types.forEach(x=>{ const li=el("li"); li.append(el("span",null,x.name), el("span","v"+(x.hours>0?"":" soon"), x.hours>0? n1(x.hours)+" h" : (x.note||"0"))); hr.append(li); }); h.append(hr);
-blk("Hours", D.month, h, "hours");
-
-// 3. sections
-D.sections.forEach(s=>{ const ul=el("ul","rows"); s.items.forEach(x=>ul.append(el("li",null,x))); blk(s.title, null, ul); });
+if(D.footer==="logo"){ document.body.classList.add("f-logo"); const lg=el("img","logo"); lg.src="photos/wordmark.svg"; lg.alt="The Weather"; document.body.append(lg); }
+else { document.body.insertAdjacentHTML("beforeend",'<svg class="icon" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg>'); }
 </script>
 </body></html>

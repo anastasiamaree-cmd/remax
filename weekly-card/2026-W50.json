@@ -7,16 +7,19 @@
  "types": [
   {
    "name": "Development",
-   "hours": 4.42
+   "hours": 4.42,
+   "color": "ink"
   },
   {
    "name": "Project management & QA",
-   "hours": 1.18
+   "hours": 1.18,
+   "color": "grey"
   },
   {
    "name": "SEO & GEO",
    "hours": 0,
-   "note": "from next week"
+   "note": "from next week",
+   "color": "yellow"
   }
  ],
  "sections": [
