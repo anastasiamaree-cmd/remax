@@ -1,5 +1,8 @@
 # Changelog
 
+## v18 · 11 Dec 2026
+Hours tab: "How we track time" rules and "Still open" checklist (private/room `tracking`), recording the 11 Dec decisions.
+
 ## v17 · 11 Dec 2026
 Milutin's rate set to €25/h (Chris to confirm). Notion December dev rows recalculated: 0.37, 1.84, 2.21 h; December 5.60 client h.
 

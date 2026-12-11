@@ -46,3 +46,4 @@ Database "Retainer hours" (`collection://433aa4cf-4ca9-8131-b696-000b4fb981db`) 
 ## Client hours conversion
 Client hour = internal cost ÷ (fee × 40% ÷ 15) = internal cost ÷ €34 (fee €1,275). Rates live in private/room `rates` (Anastasia €17.50, Milutin €25 from Dec 2026, was €14.50, Chris to confirm; Sergio flat: `flat` map, his hours shown 1:1 as client hours, no internal cost). Internal entries live in private/room `entries` and the Hours tab converts them. Only client hours (2 decimals) go into Notion Retainer hours. Coordination and QA count as client work.
 Planned entries (`planned: true`) project the month; carry-over = unused client hours from earlier months of the year (Jan–Nov: 17 h).
+The agreed rules live in private/room `tracking` (rules + open items) and show at the top of the Hours tab. Read them before updating hours.

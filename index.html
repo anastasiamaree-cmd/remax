@@ -259,6 +259,12 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <section class="view" id="v-hours" hidden>
   <div id="hoursLocked" class="lock">Hours and budget are visible to Anastasia and the people she gives edit access.</div>
   <div id="hoursBody" hidden>
+    <div class="block" style="margin-bottom:64px" id="rulesBlock">
+      <div class="sh"><span class="label">How we track time</span><span class="small muted" id="rulesMeta"></span></div>
+      <div class="rows" id="rulesList"></div>
+      <div class="sh" style="margin-top:32px"><span class="label">Still open</span></div>
+      <ul class="check" id="l-timeopen"></ul>
+    </div>
     <div class="block" style="margin-bottom:64px">
       <div class="sh"><span class="label" id="convTitle">This month: internal time to client hours</span><span class="small muted" id="convRate"></span></div>
       <div class="figures" id="convFigs" style="margin:20px 0 28px"></div>
@@ -373,6 +379,7 @@ const ISSUES = [
 ];
 
 const UPDATES = [
+  ["2026-12-11","Time tracking agreed: REMAX sees client hours worked out from our internal budget, not raw hours. Retainer hours chart added in Notion. Sergio's SEO plan added to the board (10 tasks).","Internal"],
   ["2026-12-11","Dev check-in: the slow listing results come from large images (Estonia, Finland, Croatia), not the API. Loading feedback for Find your home is on staging2. REMAX asked for a mid-month hours trend on the project board. Staging2 vs staging13 to settle with Hanna.","Notion call notes"],
   ["2026-12-09","QA: country filter and staging hero links fixed. Price filter still broken (API compares raw lira prices). Core Web Vitals still failing. New: Sell a home country selector, raw type labels, careers URL typo, Roomvo close button.","QA December 9"],
   ["2026-12-04","Re-check: speed up to 76 desktop / 86 mobile but still under 84. Price filter still broken. Country filter worse (FRA and ITA added). All three assigned to Milutin.","Site check"],
@@ -650,6 +657,13 @@ function convInfo(){
   return {perHour,budget,rates,flat,rows,cost:sum(done,"cost"),client:sum(done,"client"),planCost:sum(plan,"cost"),planClient:sum(plan,"client"),before,monthsBefore,carry:monthsBefore*R.hoursPerMonth-before};
 }
 const q25 = n => Math.round(n*4)/4;
+function renderRules(){
+  const T=P.tracking||{}; const list=$("rulesList"); list.innerHTML="";
+  $("rulesMeta").textContent=T.decided? "decided "+fmt(T.decided) : "";
+  (T.rules||[]).forEach(([t,d])=>{ const r=el("div","row"); const b=el("div"); b.append(el("div","t",String(t)), el("div","d muted",String(d))); r.append(b, el("span")); list.append(r); });
+  checkList($("l-timeopen"), (T.open||[]).map(([id,t,hint])=>[id,t,"",hint]), "todo");
+  $("rulesBlock").hidden=!(T.rules||[]).length;
+}
 function renderConv(){
   const C=convInfo(); const R=P.retainer;
   $("convTitle").textContent=mName+": internal time to client hours";
@@ -683,7 +697,7 @@ $("convForm").addEventListener("submit",e=>{
 function renderHours(){
   $("tabHours").hidden=!P; $("hoursLocked").hidden=!!P; $("hoursBody").hidden=!P;
   if(!P) return;
-  renderConv();
+  renderRules(); renderConv();
   const H=hoursInfo(); const R=P.retainer;
   const MAX=22, yax=$("yax"), plot=$("plot"), xax=$("xax"); yax.innerHTML=""; plot.innerHTML=""; xax.innerHTML="";
   [0,5,10,15,20].forEach(v=>{ const s=el("span",null,String(v)); s.style.bottom=(v/MAX*100)+"%"; yax.append(s); if(v&&v!==15){ const g=el("div","gl"); g.style.bottom=(v/MAX*100)+"%"; plot.append(g);} });
