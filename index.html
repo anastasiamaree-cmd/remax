@@ -232,7 +232,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
     <div class="label" id="weekLabel"></div>
     <div>
       <p class="lede" style="margin:0 0 16px">About 25 minutes, once a week, on production. Each line says what good looks like. If something is wrong, the table below says who gets it. Ticks reset every Monday. The write-up for the team goes in Notion, one page per week.</p>
-      <a class="link" id="qaLink" target="_blank" rel="noopener" href="https://app.notion.com/p/42aaa4cf4ca9817aaca2c7314effc1ac">Latest QA page in Notion <span aria-hidden="true">→</span></a>
+      <a class="link" id="qaLink" target="_blank" rel="noopener" href="https://app.notion.com/p/431aa4cf4ca98122a485cc5e737bb559">Latest QA page in Notion <span aria-hidden="true">→</span></a>
     </div>
   </div>
   <div class="grid3" id="sitecheck"></div>
@@ -316,7 +316,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 /* ============ PUBLIC DATA: shown to everyone who can open the page ============
    Hours, money, Anastasia's own to-dos and questions live in the private store
    (db doc private/room, readable by editors only). The task board lives in Notion. */
-const REFRESHED = "2026-12-02";
+const REFRESHED = "2026-12-11";
 const PROPOSAL_DUE = "2026-12-10";
 
 const N = id => "https://app.notion.com/p/"+id;
@@ -352,6 +352,8 @@ const ISSUES = [
 ];
 
 const UPDATES = [
+  ["2026-12-11","Dev check-in: the slow listing results come from large images (Estonia, Finland, Croatia), not the API. Loading feedback for Find your home is on staging2. REMAX asked for a mid-month hours trend on the project board. Staging2 vs staging13 to settle with Hanna.","Notion call notes"],
+  ["2026-12-09","QA: country filter and staging hero links fixed. Price filter still broken (API compares raw lira prices). Core Web Vitals still failing. New: Sell a home country selector, raw type labels, careers URL typo, Roomvo close button.","QA December 9"],
   ["2026-12-04","Re-check: speed up to 76 desktop / 86 mobile but still under 84. Price filter still broken. Country filter worse (FRA and ITA added). All three assigned to Milutin.","Site check"],
   ["2026-12-02","First weekly site check. Price filter broken, desktop speed down to 65, country filter has duplicates. API issues go to Stefan, speed and staging to Milutin.","Site check"],
   ["2026-11-30","Board restructure started.","#daily-sync"],

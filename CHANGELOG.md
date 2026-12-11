@@ -1,5 +1,8 @@
 # Changelog
 
+## v12 · 11 Dec 2026
+11 Dec check-in applied: image specs task created (Milutin), portal and map tasks updated with the image root cause, room feed and latest QA link (9 Dec) updated, two to-dos added. Hours trend for the client still to build.
+
 ## v11 · 4 Dec 2026
 Re-check results added: price filter still broken, country filter worse (FRA, ITA), PageSpeed 76 / 86. Three Notion tasks updated and assigned to Milutin; QA page marked with 04.12 notes.
 
