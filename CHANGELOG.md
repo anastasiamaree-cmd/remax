@@ -1,5 +1,8 @@
 # Changelog
 
+## v23 · 11 Dec 2026
+Card headline in upright Big Caslon (the brand uses no italic); second line in grey. Gmail draft replaced with the new card.
+
 ## v22 · 11 Dec 2026
 Weekly update becomes a visual card (template + renderer in weekly-card/). Week 50 card rendered, shown in the room and in a Gmail draft (not sent).
 
