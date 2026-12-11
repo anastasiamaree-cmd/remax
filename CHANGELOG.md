@@ -1,5 +1,8 @@
 # Changelog
 
+## v16 · 11 Dec 2026
+Calculator: flat-rate people (Sergio 1:1), planned entries, year 2026 total and carry-over. Sergio's 3 Must-December SEO items added as planned (10 h).
+
 ## v15 · 11 Dec 2026
 Hours tab: internal-to-client hours calculator (rates, entries, budget left). Notion December rows converted to client hours: 3.73 h (internal 8.27 h, €126.73).
 
