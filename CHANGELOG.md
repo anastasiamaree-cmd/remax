@@ -1,5 +1,8 @@
 # Changelog
 
+## v19 · 11 Dec 2026
+Account tab: weekly update to REMAX (draft, copy button, sent tick, history). Next up reminds on Thursdays and Fridays. First draft: week 50.
+
 ## v18 · 11 Dec 2026
 Hours tab: "How we track time" rules and "Still open" checklist (private/room `tracking`), recording the 11 Dec decisions.
 
