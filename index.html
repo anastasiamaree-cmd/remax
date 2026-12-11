@@ -304,7 +304,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <!-- ACCOUNT -->
 <section class="view" id="v-account" hidden>
   <div class="block">
-    <div class="sh"><span class="label">Weekly update to REMAX</span><span class="small muted">every Friday · draft here, send from your email</span></div>
+    <div class="sh"><span class="label">Weekly update to REMAX</span><span class="small muted">every Monday, for the week before · draft here, send from your email</span></div>
     <div class="grid2" style="margin-top:16px">
       <div class="block">
         <div class="small muted" id="wkMeta"></div>
@@ -319,7 +319,7 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
       <div class="block">
         <div class="sh"><span class="label">Earlier weeks</span></div>
         <div class="rows" id="wkHistory"></div>
-        <p class="small muted" style="margin-top:12px">Each Friday: what was done, what's in progress, what's next, and the month's client hours. Under 150 words, no internal names or tasks marked Internal only.</p>
+        <p class="small muted" style="margin-top:12px">Each Monday, for the week before: what was done, what's in progress, what's next, and the month's client hours. Under 150 words. Use the task board's names; never describe something as fixing what should have been right from the start. No internal names or tasks marked Internal only.</p>
       </div>
     </div>
   </div>
@@ -421,9 +421,9 @@ const CALLS = [
 
 /* weekly client email: newest first; "sent" is ticked in the room (todo id wk-<week>) */
 const WEEKLY = [
-  {week:"2026-W50", date:"2026-12-11", range:"7\u201311 December", to:"Lisa, Stefan, Sushant, Andrija, Yelyzaveta; cc Milutin, Sergio",
+  {week:"2026-W50", date:"2026-12-14", range:"7\u201311 December", to:"Lisa, Stefan, Sushant, Andrija, Yelyzaveta; cc Milutin, Sergio",
    subject:"REMAX website: weekly update, 7\u201311 December",
-   body:"Dear team,\n\nHere is what we worked on this week.\n\nDone\n\u2022 Listing pages now have a proper main heading (H1).\n\u2022 Country names in the search filter show in full again.\n\u2022 Weekly website check, and our check-in call on 11 December.\n\nIn progress\n\u2022 Find your home: the page now scrolls down to the results and shows a loading state while they appear. It's on staging and goes live soon.\n\u2022 Slow listing results: the cause is large images from the Estonia and Finland listings provider. We'll send them the image sizes to use.\n\u2022 Site speed: analysis done, fixes being planned.\n\nNext week\n\u2022 SEO: review of the key analytics events and set-up of the monthly visibility report.\n\nDecember so far: 5.6 of 15 hours.\n\nBest regards,\nAnastasia"}
+   body:"Dear team,\n\nHere is what we worked on this week.\n\nDone\n\u2022 Listing pages: semantic structure optimisation.\n\u2022 Search filter: country labels reviewed and updated.\n\u2022 Weekly website check, and our check-in call on 11 December.\n\nIn progress\n\u2022 Find your home: the page now scrolls down to the results and shows a loading state while they appear. It's on staging and goes live soon.\n\u2022 Slow listing results: the cause is large images from the Estonia and Finland listings provider. We'll send them the image sizes to use.\n\u2022 Site speed: analysis done, fixes being planned.\n\nNext week\n\u2022 SEO: review of the key analytics events and set-up of the monthly visibility report.\n\nDecember so far: 5.6 of 15 hours.\n\nBest regards,\nAnastasia"}
 ];
 
 const SITECHECK = [
@@ -630,8 +630,8 @@ function renderOverview(){
   if(H && !H.monthLogged && daysLeft<=3) rows.push(["Log "+mName+" hours","Ask Milutin for his charge, add your hours, update Sitecare Tracking.", daysLeft===0?"today":daysLeft+" d", true, {text:"Open the log", href:LINKS.sitecare}]);
   if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin. Tasks are in Notion.","today",true,{text:"Open the QA page", href:SITE_RESULTS.notion}]);
   if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
-  const wk=WEEKLY[0]; const dow=today.getDay();
-  if(wk && wk.week===WEEK && !isDone("wk-"+wk.week) && (dow===4||dow===5)) rows.push(["Send the weekly update to REMAX","The draft for "+wk.range+" is ready in Account.", dow===5?"today":"tomorrow", true, {text:"Open the draft", view:"account"}]);
+  const wk=WEEKLY[0];
+  if(wk && !isDone("wk-"+wk.week) && dayDiff(D(wk.date),today)>=-1){ const dd=dayDiff(today,D(wk.date)); rows.push(["Send the weekly update to REMAX","The draft for "+wk.range+" is ready in Account.", dd>0?"Monday":dd===0?"today":"overdue", dd<=0, {text:"Open the draft", view:"account"}]); }
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);
   rows.slice(0,4).forEach(([t,d,tag,hot,act])=>{

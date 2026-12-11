@@ -1,5 +1,8 @@
 # Changelog
 
+## v21 · 11 Dec 2026
+Weekly report moves to Mondays (week 50 draft for 14 Dec). H1 and country-label wording changed to the board's names, also in Notion Retainer hours. Open item: Sergio's real hourly cost.
+
 ## v20 · 11 Dec 2026
 Sergio priced like the team (notional €25/h, 0.74 client h per hour). Carry-over resets each January. Milutin's December dates synced from Notion. Open items cleared except Chris's rate confirmation.
 
