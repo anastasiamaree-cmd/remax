@@ -681,8 +681,8 @@ function convInfo(){
     return Object.assign({},e,{rate,isFlat,cost,client:isFlat? e.hours*flat[e.who] : cost/perHour}); });
   const done=rows.filter(r=>!r.planned), plan=rows.filter(r=>r.planned);
   const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
-  const H=hoursInfo(); const before=H? H.logged.filter(m=>m[0]<MONTH_KEY).reduce((s,m)=>s+m[1],0) : 0;
-  const monthsBefore=H? H.logged.filter(m=>m[0]<MONTH_KEY).length : 0;
+  const H=hoursInfo(); const yr=MONTH_KEY.slice(0,4); const prior=H? H.logged.filter(m=>m[0]<MONTH_KEY && m[0].slice(0,4)===yr) : [];
+  const before=prior.reduce((s,m)=>s+m[1],0), monthsBefore=prior.length; /* unused hours reset every January */
   return {perHour,budget,rates,flat,rows,cost:sum(done,"cost"),client:sum(done,"client"),planCost:sum(plan,"cost"),planClient:sum(plan,"client"),before,monthsBefore,carry:monthsBefore*R.hoursPerMonth-before};
 }
 const q25 = n => Math.round(n*4)/4;
@@ -703,7 +703,7 @@ function renderConv(){
   fig("Client hours used", String(q25(C.client)), "of "+R.hoursPerMonth, "done so far, what REMAX sees", C.client/R.hoursPerMonth*100);
   fig("With planned work", String(q25(proj)), "of "+R.hoursPerMonth, proj>R.hoursPerMonth? q25(proj-R.hoursPerMonth)+" h over, from earlier months' "+q25(C.carry)+" h unused" : q25(R.hoursPerMonth-proj)+" h left this month", proj/R.hoursPerMonth*100);
   fig("Internal cost", eur(projCost), "of "+eur(C.budget), "incl. planned; flat-rate work not counted", projCost/C.budget*100);
-  fig("Year 2026", String(q25(C.before+proj)), "of "+(R.yearHours||180), "Jan\u2013"+MON[Math.max(0,C.monthsBefore-1)]+" "+q25(C.before)+" h + this month", (C.before+proj)/(R.yearHours||180)*100);
+  fig("Year "+MONTH_KEY.slice(0,4), String(q25(C.before+proj)), "of "+(R.yearHours||180), (C.monthsBefore? "Jan\u2013"+MON[C.monthsBefore-1]+" "+q25(C.before)+" h + this month" : "first month of the year"), (C.before+proj)/(R.yearHours||180)*100);
   const t=$("convTbl"); t.innerHTML="";
   const h=el("tr"); ["Date","Client-facing name","Board task","Who","Internal h","Rate","Cost","Client h",""].forEach(x=>h.append(el("th",null,x))); t.append(h);
   C.rows.sort((a,b)=>(a.planned?1:0)-(b.planned?1:0) || (a.date<b.date?-1:1)).forEach(r=>{ const tr=el("tr"); if(r.planned) tr.style.color="var(--muted)";

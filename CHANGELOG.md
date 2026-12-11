@@ -1,5 +1,8 @@
 # Changelog
 
+## v20 · 11 Dec 2026
+Sergio priced like the team (notional €25/h, 0.74 client h per hour). Carry-over resets each January. Milutin's December dates synced from Notion. Open items cleared except Chris's rate confirmation.
+
 ## v19 · 11 Dec 2026
 Account tab: weekly update to REMAX (draft, copy button, sent tick, history). Next up reminds on Thursdays and Fridays. First draft: week 50.
 
