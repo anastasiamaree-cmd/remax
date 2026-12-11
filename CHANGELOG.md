@@ -1,5 +1,8 @@
 # Changelog
 
+## v24 · 11 Dec 2026
+Card redesigned on the design system's SocialPost and report-slide rules (Libre Caslon numbers, black/grey bars, TW icon, no wordmark). Gmail draft replaced.
+
 ## v23 · 11 Dec 2026
 Card headline in upright Big Caslon (the brand uses no italic); second line in grey. Gmail draft replaced with the new card.
 
