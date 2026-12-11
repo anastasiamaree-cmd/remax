@@ -158,6 +158,12 @@ th{font-weight:500;border-bottom:1px solid var(--ink)}
 footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;line-height:16px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+.conv-form{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:flex-end;margin-top:20px}
+.conv-form .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.conv-form .f-wide{flex:1 1 260px}
+.conv-form label{font-size:12px;line-height:16px}
+.conv-form input,.conv-form select{font:300 15px/22px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:6px 0;min-width:0}
+.conv-form input:focus,.conv-form select:focus{outline:none;box-shadow:inset 0 -1px 0 var(--ink)}
 .lock{background:var(--surface-alt);padding:16px 18px;max-width:62ch}
 </style>
 
@@ -253,6 +259,20 @@ footer{border-top:1px solid var(--ink);padding-block:22px 40px;font-size:12px;li
 <section class="view" id="v-hours" hidden>
   <div id="hoursLocked" class="lock">Hours and budget are visible to Anastasia and the people she gives edit access.</div>
   <div id="hoursBody" hidden>
+    <div class="block" style="margin-bottom:64px">
+      <div class="sh"><span class="label" id="convTitle">This month: internal time to client hours</span><span class="small muted" id="convRate"></span></div>
+      <div class="figures" id="convFigs" style="margin:20px 0 28px"></div>
+      <div class="tbl"><table id="convTbl"></table></div>
+      <form class="conv-form" id="convForm">
+        <div class="field"><label for="cvDate">Date</label><input id="cvDate" type="date" required></div>
+        <div class="field"><label for="cvWho">Who</label><select id="cvWho"></select></div>
+        <div class="field"><label for="cvHours">Internal hours</label><input id="cvHours" type="number" min="0.05" step="0.05" required></div>
+        <div class="field f-wide"><label for="cvName">Client-facing name</label><input id="cvName" maxlength="120" placeholder="Area: what was done" required></div>
+        <div class="field"><label for="cvTask">Board task</label><input id="cvTask" maxlength="40" placeholder="RMX-5"></div>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <p class="small muted" id="convMsg" style="margin-top:10px">Client hour = our internal cost ÷ the cost allowed per client hour (40% of the fee ÷ 15 h). Only the client hours go into Notion. Internal hours and rates stay here.</p>
+    </div>
     <div class="grid2">
       <div class="block">
         <div class="sh"><span class="label">Client hours per month, 2026</span><span class="small muted">Notion · Used Hours Status</span></div>
@@ -470,6 +490,7 @@ const daysLeft = lastDay - today.getDate();
 
 /* ============ live state ============ */
 let P = null;          /* private store, editors only */
+let privRef = null;    /* db doc private/room */
 
 /* ticks: localStorage first, db doc state/ticks when available */
 const LS = "remax-room-v1", LS_OLD = "remax_dashboard_checklist_v1";
@@ -615,9 +636,45 @@ function renderChecks(){
 }
 
 /* ============ hours (private) ============ */
+function convInfo(){
+  const R=P.retainer||{fee:1275,costCap:0.4,hoursPerMonth:15};
+  const perHour=R.fee*R.costCap/R.hoursPerMonth, budget=R.fee*R.costCap, rates=P.rates||{};
+  const rows=(P.entries||[]).filter(e=>String(e.date||"").slice(0,7)===MONTH_KEY).map(e=>{ const rate=rates[e.who]; const cost=rate!=null? e.hours*rate : 0; return Object.assign({},e,{rate,cost,client:cost/perHour}); });
+  const cost=rows.reduce((s,r)=>s+r.cost,0);
+  return {perHour,budget,rates,rows,cost,client:cost/perHour};
+}
+const q25 = n => Math.round(n*4)/4;
+function renderConv(){
+  const C=convInfo(); const R=P.retainer;
+  $("convTitle").textContent=mName+": internal time to client hours";
+  $("convRate").textContent="1 client hour = "+eur(C.perHour)+" of internal cost";
+  const f=$("convFigs"); f.innerHTML="";
+  const fig=(k,v,small,note,meter)=>{ const c=el("div","fig"); c.append(el("span","k",k)); const vv=el("span","v",v); if(small) vv.append(el("small",null,small)); c.append(vv); if(meter!=null){ const m=el("div","meter"); const i=el("i"); i.style.width=Math.min(100,meter)+"%"; m.append(i); c.append(m);} c.append(el("span","small muted",note)); f.append(c); };
+  fig("Client hours used", String(q25(C.client)), "of "+R.hoursPerMonth, "what REMAX sees", C.client/R.hoursPerMonth*100);
+  fig("Client hours left", String(Math.max(0,q25(R.hoursPerMonth-C.client))), "", "before the budget runs out");
+  fig("Internal cost", eur(C.cost), "of "+eur(C.budget), "40% of the fee", C.cost/C.budget*100);
+  fig("Budget left", eur(Math.max(0,C.budget-C.cost)), "", C.cost>C.budget?"over budget":"for the rest of the month");
+  const t=$("convTbl"); t.innerHTML="";
+  const h=el("tr"); ["Date","Client-facing name","Board task","Who","Internal h","Rate","Cost","Client h"].forEach(x=>h.append(el("th",null,x))); t.append(h);
+  C.rows.sort((a,b)=>a.date<b.date?-1:1).forEach(r=>{ const tr=el("tr"); [fmt(r.date), r.name||"", r.task||"", r.who, String(r.hours), r.rate!=null?eur2(r.rate):"no rate", eur2(r.cost), r.client.toFixed(2)].forEach(c=>tr.append(el("td",null,c))); t.append(tr); });
+  if(!C.rows.length){ const tr=el("tr"); const td=el("td","muted","No internal time logged this month yet."); td.colSpan=8; tr.append(td); t.append(tr); }
+  const sel=$("cvWho"); if(!sel.options.length){ Object.keys(C.rates).forEach(w=>{ const o=el("option",null,w+" · "+eur2(C.rates[w])+"/h"); o.value=w; sel.append(o); }); }
+  if(!$("cvDate").value) $("cvDate").value=today.toISOString().slice(0,10);
+}
+const eur2 = n => "€"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+$("convForm").addEventListener("submit",e=>{
+  e.preventDefault(); if(!privRef || !P) return;
+  const entry={date:$("cvDate").value, who:$("cvWho").value, hours:Math.round(parseFloat($("cvHours").value)*100)/100, name:$("cvName").value.trim().slice(0,120), task:$("cvTask").value.trim().slice(0,40)};
+  if(!entry.date || !(entry.hours>0) || !entry.name) return;
+  const next=(P.entries||[]).concat([entry]);
+  privRef.update({entries:next}).then(()=>{ $("cvHours").value=""; $("cvName").value=""; $("cvTask").value=""; $("convMsg").textContent="Added. Copy the client hours into Notion Retainer hours, or ask Claude to."; })
+    .catch(()=>{ $("convMsg").textContent="Could not save. Only editors can add internal time."; });
+});
+
 function renderHours(){
   $("tabHours").hidden=!P; $("hoursLocked").hidden=!!P; $("hoursBody").hidden=!P;
   if(!P) return;
+  renderConv();
   const H=hoursInfo(); const R=P.retainer;
   const MAX=22, yax=$("yax"), plot=$("plot"), xax=$("xax"); yax.innerHTML=""; plot.innerHTML=""; xax.innerHTML="";
   [0,5,10,15,20].forEach(v=>{ const s=el("span",null,String(v)); s.style.bottom=(v/MAX*100)+"%"; yax.append(s); if(v&&v!==15){ const g=el("div","gl"); g.style.bottom=(v/MAX*100)+"%"; plot.append(g);} });
@@ -698,7 +755,8 @@ show((location.hash||"").slice(1)||"overview");
 
 
   /* private store: only editors can read it */
-  db.doc("private/room").onSnapshot(snap=>{
+  privRef = db.doc("private/room");
+  privRef.onSnapshot(snap=>{
     P = snap.exists ? clone(snap.data()) : null;
     renderAll();
     if((location.hash||"").slice(1)==="hours") show("hours");

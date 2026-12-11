@@ -1,5 +1,8 @@
 # Changelog
 
+## v15 · 11 Dec 2026
+Hours tab: internal-to-client hours calculator (rates, entries, budget left). Notion December rows converted to client hours: 3.73 h (internal 8.27 h, €126.73).
+
 ## v14 · 11 Dec 2026
 Retainer hours: names made client-facing, Work type and Board task columns added, names column removed, Milutin's 6 h added (December now 8.27 h).
 
