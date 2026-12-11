@@ -1,5 +1,8 @@
 # Changelog
 
+## v14 · 11 Dec 2026
+Retainer hours: names made client-facing, Work type and Board task columns added, names column removed, Milutin's 6 h added (December now 8.27 h).
+
 ## v13 · 11 Dec 2026
 Notion: "Retainer hours" database with three chart views on Used Hours Status (this month by day, used this month, per month). Jan–Nov monthly totals from the log, December entries from Scoro. Restored the hour-trend task that was dragged out of the task board.
 
