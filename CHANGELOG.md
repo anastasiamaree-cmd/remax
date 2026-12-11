@@ -1,5 +1,8 @@
 # Changelog
 
+## v26 · 11 Dec 2026
+Weekly update on hold: Gmail draft deleted; the team picks the card style on Monday 14 Dec (options page linked in Next up). Today's bi-weekly check-in added to Calls.
+
 ## v25 · 11 Dec 2026
 Card reworked in the website's style: Big Caslon statement with two inline Website photos (stadium seats, cherry), left-column labels, thin ink rules between blocks and rows. Gmail draft replaced.
 

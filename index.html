@@ -416,7 +416,8 @@ const UPDATES = [
 ];
 
 const CALLS = [
-  ["","Weekly or bi-weekly check-in with the client","not booked"],
+  ["","Next bi-weekly check-in with REMAX","bi-weekly"],
+  ["2026-12-11","Bi-weekly check-in: hours trend, staging 2 vs 13, image sizes, Find your home","notes in Notion"],
   ["2026-11-26","Client intro call with the new team",""],
   ["2026-11-23","Handover: Hanna and Milutin","recording in Drive"]
 ];
@@ -425,7 +426,7 @@ const CALLS = [
 const WEEKLY = [
   {week:"2026-W50", date:"2026-12-14", range:"7\u201311 December", to:"Lisa, Stefan, Sushant, Andrija, Yelyzaveta; cc Milutin, Sergio",
    subject:"REMAX website: weekly update, 7\u201311 December", card:"cards/2026-W50.png",
-   gmail:"https://mail.google.com/mail/?authuser=anastasia.maree@theweather.agency#all?compose=thread-f:1884293967625581274%2Bmsg-a:r742750332724321950",
+   gmail:"", hold:"the team picks the card style on Monday 14 Dec; nothing goes to Gmail or REMAX before that", options:"https://claude.ai/artifact/7ZVL5Ka47G1KD1QM9XMjLH",
    body:"Dear team,\n\nHere is our update for last week: what was done, what is in progress and what comes next, with the hours used so far this month.\n\n[weekly card]\n\nLet me know if you have any questions.\n\nBest regards,\nAnastasia"}
 ];
 
@@ -634,7 +635,8 @@ function renderOverview(){
   if(P && !isDone("mine-10") && fails.length) rows.push(["Send the site-check findings","API issues to Stefan, speed and staging to Milutin. Tasks are in Notion.","today",true,{text:"Open the QA page", href:SITE_RESULTS.notion}]);
   if(!isDone("mine-3")) rows.push(["Board proposal to REMAX","Lanes, assignees, requesting department.", dueIn>=0?dueIn+" d":"overdue", dueIn<=7, null]);
   const wk=WEEKLY[0];
-  if(wk && !isDone("wk-"+wk.week) && dayDiff(D(wk.date),today)>=-1){ const dd=dayDiff(today,D(wk.date)); rows.push(["Send the weekly update to REMAX","The draft for "+wk.range+" is ready in Account.", dd>0?"Monday":dd===0?"today":"overdue", dd<=0, {text:"Open the draft", view:"account"}]); }
+  if(wk && wk.hold && !isDone("wk-"+wk.week)){ rows.push(["Weekly card: team picks the style","Options page shared. Nothing goes to Gmail or REMAX until the team decides.","Monday",false,{text:"Open the options",href:wk.options}]); }
+  else if(wk && !isDone("wk-"+wk.week) && dayDiff(D(wk.date),today)>=-1){ const dd=dayDiff(today,D(wk.date)); rows.push(["Send the weekly update to REMAX","The draft for "+wk.range+" is ready in Account.", dd>0?"Monday":dd===0?"today":"overdue", dd<=0, {text:"Open the draft", view:"account"}]); }
   if(weekDone()<allCheck.length) rows.push(["Run the site check",(allCheck.length-weekDone())+" checks left this week.","this week", false, {text:"Start", view:"site-check"}]);
   if(!rows.length) rows.push(["Nothing urgent","Everything dated is ticked.","",false,null]);
   rows.slice(0,4).forEach(([t,d,tag,hot,act])=>{
@@ -760,7 +762,7 @@ function renderHours(){
 /* ============ account ============ */
 function renderWeekly(){
   const w=WEEKLY[0]; if(!w) return;
-  $("wkMeta").textContent="Week "+w.week.slice(-2)+" \u00b7 "+w.range+" \u00b7 to "+w.to;
+  $("wkMeta").textContent="Week "+w.week.slice(-2)+" \u00b7 "+w.range+" \u00b7 to "+w.to+(w.hold?" \u00b7 On hold: "+w.hold:"");
   $("wkSubject").textContent=w.subject; $("wkBody").textContent=w.body;
   if(w.card){ $("wkCard").src=w.card; $("wkCard").alt="Weekly card, "+w.range; $("wkCard").hidden=false; }
   if(safeHref(w.gmail)){ $("wkGmail").href=w.gmail; $("wkGmail").hidden=false; }
