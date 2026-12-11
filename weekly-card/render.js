@@ -1,4 +1,4 @@
-// Render the weekly card: node render.js <data.json> <out.png> <fontsDir> <photosDir>
+// Render the weekly card: node render.js <data.json> <out.png> <fontsDir> <photosDir> [template.html]
 // photosDir holds <asset-id>.jpg files downloaded from the design system's Website photos (not committed).
 const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
 (async()=>{
@@ -7,7 +7,7 @@ const {chromium}=require('playwright'); const fs=require('fs'); const path=requi
   fs.mkdirSync(path.join(work,'photos'),{recursive:true});
   if(photosDir) for(const f of fs.readdirSync(photosDir)) fs.copyFileSync(path.join(photosDir,f), path.join(work,'photos',f));
   for(const f of fs.readdirSync(fontsDir)) fs.copyFileSync(path.join(fontsDir,f), path.join(work,'fonts',f));
-  const html=fs.readFileSync(path.join(__dirname,'card.html'),'utf8').replace('<script>','<script>window.CARD='+fs.readFileSync(dataPath,'utf8')+';</script><script>');
+  const tpl=process.argv[6]||path.join(__dirname,'card.html'); const html=fs.readFileSync(tpl,'utf8').replace('<script>','<script>window.CARD='+fs.readFileSync(dataPath,'utf8')+';</script><script>');
   fs.writeFileSync(path.join(work,'card.html'),html);
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:1});
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));

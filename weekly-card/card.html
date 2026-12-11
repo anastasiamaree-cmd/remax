@@ -2,8 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
 /* Weekly REMAX update card, 1080x1350 (4:5), in the style of theweather.agency.
-   - Label: underlined, top centre (SocialPost). Footer: TW zigzag icon (footer "icon") or The Weather wordmark (footer "logo",
-     the vector wordmark from the design system's Logos, black, with clear space; never recoloured or stretched).
+   - Frame from the Sitecare report template: report name, wordmark (design system Logos, never recoloured), TW icon; dates and email in the footer.
    - Blocks: section label in a left column, content on the right, separated by 1.5px ink rules; list rows split by 1px ink rules (awards list on the site).
    - Statement: Big Caslon sentence with small InlinePhotos (design system Website photos). No digits in Big Caslon (old-style figures).
    - Hours, three styles: "rows" (number + meter + rows), "stacked" (one bar split by work type, legend rows),
@@ -18,13 +17,16 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1350px;background:#fff}
 body{position:relative;font-family:"Museo Sans",Inter,system-ui,sans-serif;font-weight:300;color:var(--ink)}
-.label{position:absolute;top:47px;left:0;right:0;text-align:center;font-weight:500;font-size:25px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
-.icon{position:absolute;left:50%;bottom:70px;width:73px;height:18px;transform:translateX(-50%);color:var(--ink)}
-.logo{position:absolute;left:50%;bottom:58px;width:196px;height:auto;transform:translateX(-50%)}
-.content{position:absolute;top:122px;left:84px;right:84px;bottom:130px;display:flex;flex-direction:column}
-body.f-logo .content{bottom:140px}
+/* Sitecare frame, from the Sitecare report template (Sergio, Dec 2026): report name left, wordmark centre, TW icon right, light rule;
+   footer: dates left, email right, light rule above. */
+.hd{position:absolute;top:0;left:84px;right:84px;height:104px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #d9d9d9}
+.hd .nm{font-size:20px;line-height:1.2}
+.hd .wm{display:block;width:204px;height:auto}
+.hd .ic{justify-self:end;width:66px;height:16px;color:var(--ink)}
+.ft{position:absolute;bottom:0;left:84px;right:84px;height:86px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d9d9d9;font-size:19px}
+.content{position:absolute;top:126px;left:84px;right:84px;bottom:100px;display:flex;flex-direction:column}
 .content>*{flex-shrink:0}
-.blk{display:grid;grid-template-columns:190px 1fr;column-gap:24px;border-top:1.5px solid var(--ink);padding:28px 0 30px}
+.blk{display:grid;grid-template-columns:190px 1fr;column-gap:24px;border-top:1.5px solid var(--ink);padding:26px 0 28px}
 .blk:first-child{border-top:0}
 .k{font-weight:500;font-size:22px;line-height:30px}
 .k small{display:block;font-weight:300;font-size:18px;color:var(--muted);margin-top:2px}
@@ -59,14 +61,15 @@ body.f-logo .content{bottom:140px}
 .c-ink{background:var(--c-ink)}.c-grey{background:var(--c-grey)}.c-yellow{background:var(--c-yellow)}
 </style></head>
 <body>
-<div class="label" id="label"></div>
+<header class="hd"><span class="nm" id="hdName"></span><img class="wm" src="photos/wordmark.svg" alt="The Weather"><svg class="ic" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg></header>
+<footer class="ft"><span id="ftL"></span><span>hello@theweather.agency</span></footer>
 <div class="content" id="content"></div>
 <script>
 const D = window.CARD;
 const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 const n1=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,"");
 const content=document.getElementById("content");
-document.getElementById("label").textContent=D.label;
+document.getElementById("hdName").textContent=D.label; document.getElementById("ftL").textContent=D.dates;
 if(D.statementSize) document.documentElement.style.setProperty("--st", D.statementSize+"px");
 function blk(label, sub, body, cls){ const b=el("div","blk"+(cls?" "+cls:"")); const k=el("div","k",label); if(sub) k.append(el("small",null,sub)); b.append(k, body); content.append(b); }
 const col=t=>"c-"+(t.color||"ink");
@@ -102,7 +105,5 @@ function sections(){ D.sections.forEach(s=>{ const ul=el("ul","rows"); s.items.f
 const parts={statement,hours,sections};
 (D.order||["statement","hours","sections"]).forEach(k=>parts[k]());
 
-if(D.footer==="logo"){ document.body.classList.add("f-logo"); const lg=el("img","logo"); lg.src="photos/wordmark.svg"; lg.alt="The Weather"; document.body.append(lg); }
-else { document.body.insertAdjacentHTML("beforeend",'<svg class="icon" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg>'); }
 </script>
 </body></html>
