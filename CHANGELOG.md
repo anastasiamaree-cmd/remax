@@ -1,5 +1,8 @@
 # Changelog
 
+## v13 · 11 Dec 2026
+Notion: "Retainer hours" database with three chart views on Used Hours Status (this month by day, used this month, per month). Jan–Nov monthly totals from the log, December entries from Scoro. Restored the hour-trend task that was dragged out of the task board.
+
 ## v12 · 11 Dec 2026
 11 Dec check-in applied: image specs task created (Milutin), portal and map tasks updated with the image root cause, room feed and latest QA link (9 Dec) updated, two to-dos added. Hours trend for the client still to build.
 

@@ -39,3 +39,6 @@ Edit → syntax check + one screenshot (fonts copied locally for the preview) (d
 ## Site QA
 Weekly write-up: a Notion page "REMAX // QA <date>" under Sitecare Tracking, in the DSP QA format (Critical / Major / Minor / Decisions / Not checked / Passed; owner tags Dev, REMAX, Decision). Each fix gets a Task Board entry linked from its item; update an existing task instead of adding a duplicate. The board is client-facing, so keep task text client-appropriate. Set `SITE_RESULTS.notion` to the latest page.
 remax.eu and staging2 sit behind a Cloudflare challenge that blocks cloud sessions. Run the checklist from Anastasia's own browser (Claude in Chrome) and paste the results back.
+
+## Retainer hours chart (Notion)
+Database "Retainer hours" (`collection://433aa4cf-4ca9-8131-b696-000b4fb981db`) on the Used Hours Status page. One row per time entry (Date, Hours, Who, Type); past months are single "Monthly total" rows. Views: This month (column by day), Used this month (number), Per month (column by Month formula). The two monthly views filter Date >= first of the month; the API can't set a relative "this month" filter.
