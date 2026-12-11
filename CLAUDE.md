@@ -14,5 +14,6 @@
 - Write "REMAX", never "RE/MAX".
 - Never send email, Slack or client comments. Drafts only, and only when asked.
 - Client-facing material never shows internal names, rates, real hours or Internal-only tasks.
+- Never put the TW wave icon next to the wordmark: wordmark in the header, wave centred in the footer (or left out).
 - Licensed fonts and design-system photos never go in the repo.
 - Don't duplicate what already exists in Notion. Don't delete without confirmation.

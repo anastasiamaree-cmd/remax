@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
 /* Weekly REMAX update card, 1080x1350 (4:5), in the style of theweather.agency.
-   - Frame from the Sitecare report template: report name, wordmark (design system Logos, never recoloured), TW icon; dates and email in the footer.
+   - Frame from the Sitecare report template: report name and wordmark (design system Logos, never recoloured); footer: dates, TW icon centred (never next to the wordmark), email.
    - Blocks: section label in a left column, content on the right, separated by 1.5px ink rules; list rows split by 1px ink rules (awards list on the site).
    - Statement: Big Caslon sentence with small InlinePhotos (design system Website photos). No digits in Big Caslon (old-style figures).
    - Hours, three styles: "rows" (number + meter + rows), "stacked" (one bar split by work type, legend rows),
@@ -22,8 +22,9 @@ body{position:relative;font-family:"Museo Sans",Inter,system-ui,sans-serif;font-
 .hd{position:absolute;top:0;left:84px;right:84px;height:104px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #d9d9d9}
 .hd .nm{font-size:20px;line-height:1.2}
 .hd .wm{display:block;width:204px;height:auto}
-.hd .ic{justify-self:end;width:66px;height:16px;color:var(--ink)}
-.ft{position:absolute;bottom:0;left:84px;right:84px;height:86px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d9d9d9;font-size:19px}
+.ft{position:absolute;bottom:0;left:84px;right:84px;height:86px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid #d9d9d9;font-size:19px}
+.ft .ic{width:66px;height:16px;color:var(--ink)}
+.ft .em{justify-self:end}
 .content{position:absolute;top:126px;left:84px;right:84px;bottom:100px;display:flex;flex-direction:column}
 .content>*{flex-shrink:0}
 .blk{display:grid;grid-template-columns:190px 1fr;column-gap:24px;border-top:1.5px solid var(--ink);padding:26px 0 28px}
@@ -61,8 +62,8 @@ body{position:relative;font-family:"Museo Sans",Inter,system-ui,sans-serif;font-
 .c-ink{background:var(--c-ink)}.c-grey{background:var(--c-grey)}.c-yellow{background:var(--c-yellow)}
 </style></head>
 <body>
-<header class="hd"><span class="nm" id="hdName"></span><img class="wm" src="photos/wordmark.svg" alt="The Weather"><svg class="ic" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg></header>
-<footer class="ft"><span id="ftL"></span><span>hello@theweather.agency</span></footer>
+<header class="hd"><span class="nm" id="hdName"></span><img class="wm" src="photos/wordmark.svg" alt="The Weather"><span></span></header>
+<footer class="ft"><span id="ftL"></span><svg class="ic" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg><span class="em">hello@theweather.agency</span></footer>
 <div class="content" id="content"></div>
 <script>
 const D = window.CARD;
