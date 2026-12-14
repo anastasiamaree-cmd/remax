@@ -8,7 +8,7 @@
 ## Where things live
 - Room: `index.html`, published at https://claude.ai/artifact/DxZh7SdcgsjHwEcvnnCShU. Hours, money and private notes are in its database document `private/room` (editors only). Change history is in `CHANGELOG.md` and the design rules in `UI-KIT.md`.
 - Notion is the source of truth. "RE/MAX ↔ Weather — Task Board" sits on the "REMAX Europe - Sitecare Tracking" page and is client-facing: "Visibility = Internal only" hides a task from REMAX. The "Retainer hours" database (client hours only) sits on "Used Hours Status". Re-fetch the Sitecare page before writing to Notion.
-- Weekly card: template and renderer in `weekly-card/` (see UI-KIT.md). On hold: the team picks a style on Mon 14 Dec. Options: https://claude.ai/artifact/7ZVL5Ka47G1KD1QM9XMjLH. Don't create Gmail drafts until then.
+- Weekly Sitecare report card: `weekly-card/card.html` (chosen by Chris, 14 Dec), one JSON per week, rendered with `weekly-card/render.js`. Each Monday: card for the week before from the board and Retainer hours, then a Gmail draft with the card inline (never sent). `card-website.html` is the unused website-style variant.
 
 ## Rules
 - Write "REMAX", never "RE/MAX".

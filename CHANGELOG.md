@@ -1,5 +1,8 @@
 # Changelog
 
+## v27 · 14 Dec 2026
+Weekly card: Chris chose the "REMAX website" layout with the Sitecare report frame (wordmark in the header, wave in the footer). Week 50 card re-rendered (listing images moved to Next week, as on the board) and in a new Gmail draft, not sent. Milutin's €25/h confirmed by Chris; open item closed.
+
 ## v26 · 11 Dec 2026
 Weekly update on hold: Gmail draft deleted; the team picks the card style on Monday 14 Dec (options page linked in Next up). Today's bi-weekly check-in added to Calls.
 
