@@ -6,7 +6,8 @@
 - Before a long or multi-agent run, state the plan and rough size, then wait for a go-ahead.
 
 ## Where things live
-- Room: `index.html`, published at https://claude.ai/artifact/DxZh7SdcgsjHwEcvnnCShU. Hours, money and private notes are in its database document `private/room` (editors only). Change history is in `CHANGELOG.md` and the design rules in `UI-KIT.md`.
+- Room: `index.html`, published at https://claude.ai/artifact/DxZh7SdcgsjHwEcvnnCShU. Hours, money and private notes are in its database document `private/room` (editors only).
+- Hours: before logging or judging any hours, read `tracking.rules` in `private/room`. Real hours go into the room's `entries`; Notion's Retainer hours gets client hours only (internal cost ÷ €34: Milutin ×25/34, Anastasia ×17.50/34, Sergio ×25/34 notional). Months over 15 h draw on the same year's unused hours (cap 180 h a year). Milutin reports his hours weekly in Slack (no Scoro account). Change history is in `CHANGELOG.md` and the design rules in `UI-KIT.md`.
 - Notion is the source of truth. "RE/MAX ↔ Weather — Task Board" sits on the "REMAX Europe - Sitecare Tracking" page and is client-facing: "Visibility = Internal only" hides a task from REMAX. The "Retainer hours" database (client hours only) sits on "Used Hours Status". Re-fetch the Sitecare page before writing to Notion.
 - Weekly Sitecare report card: `weekly-card/card.html` (chosen by Chris, 14 Dec), one JSON per week, rendered with `weekly-card/render.js`. Each Monday: card for the week before from the board and Retainer hours, then a Gmail draft with the card inline (never sent). `card-website.html` is the unused website-style variant.
 
