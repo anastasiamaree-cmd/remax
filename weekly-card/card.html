@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* Weekly Sitecare report card for REMAX, 1080x1350 (4:5). Chosen by Chris on 14 Dec 2026.
+   Frame from the Sitecare report template: report name left and wordmark centre in the header (light rule below);
+   footer with dates left, TW wave centred (never next to the wordmark), email right.
+   Body: Big Caslon title (no digits: old-style figures), Libre Caslon numbers, bars per work type (key bar chart-ink #1F1F1F,
+   others chart-bar #D1D1D1, labels chart-muted #737373), SectionHeader sections (label + count, 1px light rule).
+   Fonts load from ./fonts, wordmark from ./photos (copied in by render.js; licensed, not committed). */
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-300.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"Museo Sans";src:url("fonts/MuseoSans-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Big Caslon";src:url("fonts/BigCaslonFB-Regular.woff2") format("woff2");font-weight:400 500}
+@font-face{font-family:"Libre Caslon Display";src:url("fonts/LibreCaslonDisplay-Regular.woff2") format("woff2");font-weight:400}
+:root{--ink:#473f40;--chart-ink:#1f1f1f;--chart-bar:#d1d1d1;--muted:#737373;--rule:#d9d9d9}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1350px;background:#fff}
+body{position:relative;font-family:"Museo Sans",Inter,system-ui,sans-serif;font-weight:300;color:var(--ink)}
+.hd{position:absolute;top:0;left:84px;right:84px;height:104px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #d9d9d9}
+.hd .nm{font-size:20px;line-height:1.2}
+.hd .wm{display:block;width:204px;height:auto}
+.ft{position:absolute;bottom:0;left:84px;right:84px;height:86px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid #d9d9d9;font-size:19px}
+.ft .ic{width:66px;height:16px;color:var(--ink)}
+.ft .em{justify-self:end}
+.content{position:absolute;top:150px;left:110px;right:110px;bottom:130px;display:flex;flex-direction:column}
+.content>*{flex-shrink:0}
+h1{font-family:"Big Caslon",Georgia,serif;font-weight:500;font-size:72px;line-height:1.1;letter-spacing:-.005em}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-top:40px}
+.stat .n{font-family:"Libre Caslon Display",Georgia,serif;font-size:132px;line-height:.9;color:var(--chart-ink)}
+.stat .t{font-size:26px;line-height:1.35}
+.stat .t b{font-weight:500}
+.bars{margin-top:38px;display:flex;flex-direction:column;gap:14px}
+.br{display:grid;grid-template-columns:300px 1fr 130px;gap:20px;align-items:center}
+.br .l{font-size:22px;color:var(--muted)}
+.br .track{height:14px;position:relative;background:#f5f5f5}
+.br .track i{position:absolute;left:0;top:0;bottom:0;display:block}
+.br .v{font-family:"Libre Caslon Display",Georgia,serif;font-size:36px;color:var(--chart-ink);text-align:right;line-height:1}
+.br .v.soon{font-family:"Museo Sans",sans-serif;font-size:20px;color:var(--muted);white-space:nowrap}
+.secs{margin-top:52px;display:flex;flex-direction:column;gap:32px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.sh .k{font-weight:500;font-size:22px}
+.sh .c{font-size:20px;color:var(--muted)}
+.sec ul{list-style:none;padding:0;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.sec li{font-size:26px;line-height:1.32}
+</style></head>
+<body>
+<header class="hd"><span class="nm" id="hdName"></span><img class="wm" src="photos/wordmark.svg" alt="The Weather"><span></span></header>
+<footer class="ft"><span id="ftL"></span><svg class="ic" viewBox="0 0 186 45" aria-hidden="true"><path fill="currentColor" d="M0 15.8108V0L63.1482 23.1081L126.296 2.43243L186 29.1892V45L126.296 20.6757L63.1482 41.3514L0 15.8108Z"/></svg><span class="em">hello@theweather.agency</span></footer>
+<div class="content" id="content">
+  <h1 id="title"></h1>
+  <div class="stat"><div class="n" id="used"></div><div class="t" id="statText"></div></div>
+  <div class="bars" id="bars"></div>
+  <div class="secs" id="secs"></div>
+</div>
+<script>
+const D = window.CARD;
+const el=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+const n1=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,"");
+document.getElementById("hdName").textContent=D.label; document.getElementById("ftL").textContent=D.dates;
+document.getElementById("title").textContent=D.title;
+document.getElementById("used").textContent=n1(D.used);
+const st=document.getElementById("statText");
+const b=el("b",null,"of "+D.allowance+" hours used in "+D.month+"."); st.append(b, document.createElement("br"),
+  document.createTextNode(n1(Math.max(0,D.allowance-D.used))+" h left · "+n1(D.week)+" h this week"));
+const bars=document.getElementById("bars");
+D.types.forEach((t,i)=>{ const r=el("div","br"); r.append(el("span","l",t.name));
+  const tr=el("div","track"); if(t.hours>0){ const f=el("i"); f.style.width=(t.hours/D.allowance*100)+"%"; f.style.background= i===0?"var(--chart-ink)":"var(--chart-bar)"; tr.append(f); }
+  r.append(tr, el("span","v"+(t.hours>0?"":" soon"), t.hours>0? n1(t.hours) : (t.note||"0"))); bars.append(r); });
+const secs=document.getElementById("secs");
+D.sections.forEach(s=>{ const sec=el("div","sec"); const sh=el("div","sh"); sh.append(el("span","k",s.title), el("span","c",String(s.items.length))); sec.append(sh);
+  const ul=el("ul"); s.items.forEach(x=>ul.append(el("li",null,x))); sec.append(ul); secs.append(sec); });
+</script>
+</body></html>
